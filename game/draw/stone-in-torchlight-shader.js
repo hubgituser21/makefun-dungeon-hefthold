@@ -16,7 +16,7 @@ void main() {
 export const FRAGMENT = `
 in vec3 vPos; in vec3 vNor; in vec3 vObj; in vec4 vCol; in vec4 vMat; in vec4 vTint;
 uniform vec3 uEye; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uSkyColor; uniform vec3 uDeepColor; uniform vec3 uMist;
-uniform float uFloorY; uniform float uTopFade; uniform float uTime; uniform vec3 uHere;
+uniform float uFloorY; uniform float uTopFade; uniform float uTime; uniform vec3 uHere; uniform vec2 uClose;
 uniform mat4 uSunSee; uniform highp sampler2DShadow uSunMap;
 uniform mat4 uLampSee[2]; uniform highp sampler2DShadow uLampMap0; uniform highp sampler2DShadow uLampMap1;
 uniform vec4 uTorch[${MAX_TORCHES}]; uniform vec3 uTorchColor[${MAX_TORCHES}]; uniform int uTorches;
@@ -92,9 +92,9 @@ void main() {
   float rim = pow(1.0 - max(0.0, dot(n, eye)), 3.0);
   color += uSkyColor * rim * (0.22 + metal * 0.5) * (0.3 + base) * (1.0 - grain * 0.6);
   color = mix(color, base * 3.4, vCol.a);
-  color = mix(color, vec3(1.5, 1.25, 0.95), clamp(vTint.a, 0.0, 1.0) * 0.6);
+  color = mix(color, vec3(1.5, 1.25, 0.95), clamp(vTint.a, 0.0, 1.0) * 0.42);
   float deep = max(0.0, uFloorY - 2.2 - vPos.y);
-  float fog = 1.0 - exp(-deep * 0.058 - max(0.0, length(vPos.xz - uHere.xz) - 11.5) * 0.045);
+  float fog = 1.0 - exp(-deep * 0.058 - max(0.0, length(vPos.xz - uHere.xz) - uClose.x) * uClose.y);
   vec3 mist = uMist * (0.86 + 0.24 * noise(vec3(vPos.xz * 0.12, vPos.y * 0.2 - uTime * 0.05)));
   color = mix(color, mist, clamp(fog, 0.0, 0.94) * (1.0 - vCol.a * 0.55));
   outColor = vec4(color, left);

@@ -4,7 +4,8 @@ import { landingSpot } from '../sim/weights-thrown-and-picked-up.js';
 import { onFloor } from './where-things-stand.js';
 
 const WARN = [2.2, 0.32, 0.1];
-const REACH = [1.5, 1.25, 0.75];
+const REACH = [0, 0.3, 0.29];
+const RIM = [0.75, 2.1, 1.9, 0.95];
 
 export function paintFloor(picture, room, matrices, p, aim, time) {
   paintPools(picture, room, matrices, time);
@@ -81,14 +82,18 @@ function paintWedge(picture, room, matrices, p) {
   const wedge = wedgeOf(s ? s.stop : p.stop, p.stats);
   const a = Math.atan2(s ? s.az : p.az, s ? s.ax : p.ax);
   if (!s) {
-    fan(picture, at, p.x, p.z, wedge.reach, a - wedge.half, a + wedge.half, wedge.reach - 0.16, [...REACH, 0.34], null);
+    fan(picture, at, p.x, p.z, wedge.reach, a - wedge.half, a + wedge.half, wedge.reach - 0.2, [...REACH, 0.6], null);
     return;
   }
   const t = s.t / s.time;
   if (!s.landed) {
     const from = a - s.side * wedge.half;
-    fan(picture, at, p.x, p.z, wedge.reach, from, from + s.side * wedge.half * 2 * Math.min(1, t * 2), 0.5, [...REACH, 0.2], null);
-  } else fan(picture, at, p.x, p.z, wedge.reach, a - wedge.half, a + wedge.half, 0.5, [2.4, 1.9, 1.1, Math.max(0, 0.5 - (t - 0.5) * 1.3)], null);
+    fan(picture, at, p.x, p.z, wedge.reach, from, from + s.side * wedge.half * 2 * Math.min(1, t * 2), 0.5, [...REACH, 0.34], [...REACH, 0.8]);
+  } else {
+    const left = Math.max(0, Math.min(1, 1.25 - (t - 0.5) * 2.5));
+    fan(picture, at, p.x, p.z, wedge.reach, a - wedge.half, a + wedge.half, 0.5, [0, 0.36, 0.34, 0.8 * left], [RIM[0], RIM[1], RIM[2], RIM[3] * left]);
+    for (const side of [-wedge.half, wedge.half]) strip(picture, at, p.x + Math.cos(a + side) * 0.5, p.z + Math.sin(a + side) * 0.5, p.x + Math.cos(a + side) * wedge.reach, p.z + Math.sin(a + side) * wedge.reach, 0.05, [RIM[0], RIM[1], RIM[2], RIM[3] * left]);
+  }
 }
 
 function paintLanding(picture, room, matrices, spot, time) {

@@ -37,6 +37,8 @@ export class Picture {
     this.lamps = new Map();
     this.level = null;
     this.light = null;
+    /** Mist closes in around a boss, from 0 to 1. */
+    this.closing = 0;
     this.built = 0;
     this.width = 0;
   }
@@ -67,6 +69,7 @@ export class Picture {
     const ease = look.hurry || this.level === null ? 1 : 1 - Math.exp(-dt * 5);
     this.level = (this.level ?? goal) + (goal - (this.level ?? goal)) * ease;
     this.light = toward(this.light, hourOf(look.hour ?? here.floor), look.hurry === 1 ? 1 : ease * 0.4);
+    this.closing += ((here.boss && !here.cleared ? 1 : 0) - this.closing) * (look.hurry === 1 ? 1 : ease * 0.4);
     this.built = 0;
     this.meshes.clear();
     this.marks.clear();
@@ -155,7 +158,8 @@ export class Picture {
     gl.uniform1f(at.uFloorY, this.level);
     gl.uniform1f(at.uTopFade, this.level + (look.top ?? 7.5));
     gl.uniform1f(at.uTime, time);
-    gl.uniform3f(at.uHere, camera.at[0], camera.at[1], camera.at[2]);
+    gl.uniform3f(at.uHere, here.ox, camera.at[1], here.oz);
+    gl.uniform2f(at.uClose, 11.5 - this.closing * 0.7, 0.045 + this.closing * 0.2);
     gl.uniformMatrix4fv(at.uSunSee, false, this.shadows.sunSee);
     gl.uniformMatrix4fv(at.uLampSee, false, this.shadows.lampSee);
     bindTexture(gl, 0, at.uSunMap, this.shadows.sun.depth);

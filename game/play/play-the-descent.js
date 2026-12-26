@@ -8,8 +8,10 @@ import { EXPERT, makeBot, think } from '../bots/autopilot-finds-the-way-down.js'
 import { nearestFloor } from '../rules/what-falls-waits-below.js';
 import { beginDescent } from './begin-a-descent.js';
 import { enterRoom } from './cross-bridges-and-ride-lifts.js';
+import { forgetDescent, recall, remember } from './remember-the-descent.js';
 import { stepWorld } from './step-the-whole-dungeon.js';
 import { ThinkingAhead } from './the-plan-thinks-between-frames.js';
+import { Whispers } from '../hud/whispers-on-the-first-floor.js';
 import { wordsBeforeYou } from './what-stands-before-you.js';
 
 export class Descent {
@@ -22,8 +24,9 @@ export class Descent {
     this.freeze = 0;
     this.hurt = 0;
     this.room = room;
+    this.kept = room ? null : recall();
     this.hang(seed);
-    this.pages.title();
+    this.pages.title(this.kept?.floor);
   }
 
   /** Hangs a new dungeon. Behind the title it is played by the autopilot. */
@@ -46,8 +49,19 @@ export class Descent {
     enterRoom(world, room, spot.x, spot.z);
   }
 
-  begin() {
+  /** Goes on from the kept floor, or hangs a new dungeon. */
+  begin(fresh = false) {
     this.sounds.wake().then(() => this.music.start());
+    this.whispers = new Whispers(this.banners);
+    if (this.kept && !fresh) {
+      this.saved = this.kept;
+      this.savedFloor = this.kept.floor;
+      this.kept = null;
+      this.climbBack();
+      return;
+    }
+    this.kept = null;
+    if (!this.room) forgetDescent();
     this.hang(this.seed);
     this.keys.stop = 2;
     this.keys.slot = 0;
@@ -71,20 +85,23 @@ export class Descent {
     const { keys } = this;
     const enter = keys.took('Enter');
     const escape = keys.took('Escape');
+    const fresh = keys.took('KeyN');
     const tab = keys.took('Tab') || keys.took('KeyM');
     if (this.mode === 'title' && (enter || keys.clicked)) {
       keys.clicked = false;
       keys.left = false;
       this.begin();
+    } else if (this.mode === 'title' && fresh) {
+      this.begin(true);
     } else if (this.mode === 'play' && escape) {
       this.go('paused');
       this.pages.paused();
     } else if (this.mode === 'play' && tab) this.go('map');
     else if ((this.mode === 'paused' && (escape || enter)) || (this.mode === 'map' && (tab || escape || enter))) this.go('play');
     else if (this.mode === 'dead' && enter) this.climbBack();
-    else if ((this.mode === 'dead' && keys.down.has('KeyN')) || (this.mode === 'won' && enter)) {
+    else if ((this.mode === 'dead' && fresh) || (this.mode === 'won' && enter)) {
       this.seed = (this.seed * 48271) % 2147483647;
-      this.begin();
+      this.begin(true);
     }
   }
 
@@ -136,6 +153,7 @@ export class Descent {
     }
     this.sounds.hear(events);
     this.banners.hear(events, world);
+    this.whispers.hear(events, world);
     if (events.some((e) => e.t === 'enter')) this.entered();
     if (events.some((e) => e.t === 'dead')) this.end('dead');
     if (events.some((e) => e.t === 'won')) this.end('won');
@@ -153,6 +171,7 @@ export class Descent {
     this.saved = structuredClone(world);
     this.saved.weigher = this.saved.rooms[world.here].bodies.find((b) => b.kind === 'player');
     this.saved.weigher.hp = Math.max(this.saved.weigher.hp, 60);
+    if (!this.room) remember(this.saved);
     this.picture.forget(world);
   }
 

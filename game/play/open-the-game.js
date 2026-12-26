@@ -8,6 +8,7 @@ import { Pages } from '../hud/title-pause-and-endings.js';
 import { Music } from '../sound/music-leans-with-the-floor.js';
 import { Sounds } from '../sound/struck-brass-and-falling-stone.js';
 import { takeThePicture } from '../shots/four-pictures-of-one-descent.js';
+import { Pace } from './fewer-pixels-when-slow.js';
 import { KeysAndMouse } from './keys-and-mouse.js';
 import { Descent } from './play-the-descent.js';
 
@@ -20,8 +21,9 @@ export function openTheGame(query) {
     picture, sounds, music: new Music(sounds), keys: new KeysAndMouse(canvas), hud: new Hud(root, new Icons(picture)),
     banners: new Banners(root), pages: new Pages(root), numbers: new Numbers(document.getElementById('numbers')),
   };
+  const pace = new Pace(() => fit());
   const fit = () => {
-    const sharp = Math.min(devicePixelRatio, 2, 1920 / innerWidth);
+    const sharp = Math.min(devicePixelRatio, 2, 1920 / innerWidth) * pace.share;
     picture.size(Math.max(2, Math.round(innerWidth * sharp)), Math.max(2, Math.round(innerHeight * sharp)));
   };
   fit();
@@ -34,6 +36,7 @@ export function openTheGame(query) {
   const game = new Descent(parts, seed, query.get('room') ?? '');
   globalThis.hefthold = game;
   const tick = (now) => {
+    pace.tick(now);
     game.frame(now);
     requestAnimationFrame(tick);
   };

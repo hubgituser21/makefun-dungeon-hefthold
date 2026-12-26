@@ -1,6 +1,6 @@
 /** Turns keys and mouse into what the weigher does: walk along the screen, aim at the floor, slide the bob with the wheel. */
 const WALK = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-const OURS = new Set([...Object.keys(WALK), 'Space', 'Tab', 'KeyE', 'KeyQ', 'KeyM', 'KeyR', 'KeyF', 'ShiftLeft', 'ShiftRight', 'Escape', 'Enter', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6']);
+const OURS = new Set([...Object.keys(WALK), 'Space', 'Tab', 'KeyE', 'KeyQ', 'KeyM', 'KeyR', 'KeyF', 'ShiftLeft', 'ShiftRight', 'Escape', 'Enter', 'KeyN', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6']);
 
 export class KeysAndMouse {
   constructor(surface) {

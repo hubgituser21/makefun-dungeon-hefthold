@@ -25,8 +25,9 @@ export class Pages {
     this.box.innerHTML = html;
   }
 
-  title() {
-    this.show('title', `<h1>HEFTHOLD</h1><p class="slogan">EVERY COIN TIPS THE ROOM.</p><p class="go">CLICK OR PRESS ENTER</p><p class="keys">${KEYS.slice(0, 5).map(([k, w]) => `<span><b>${k}</b> ${w.split(':')[0]}</span>`).join('')}</p>`);
+  /** `kept` is the floor of a descent that can go on, if there is one. */
+  title(kept) {
+    this.show('title', `<h1>HEFTHOLD</h1><p class="slogan">EVERY COIN TIPS THE ROOM.</p><p class="go">${kept ? `ENTER: GO ON FROM FLOOR ${kept} · N: A NEW DUNGEON` : 'CLICK OR PRESS ENTER'}</p><p class="keys">${KEYS.slice(0, 5).map(([k, w]) => `<span><b>${k}</b> ${w.split(':')[0]}</span>`).join('')}</p>`);
   }
 
   paused() {
@@ -56,8 +57,8 @@ export class Pages {
     const pen = canvas.getContext('2d');
     pen.clearRect(0, 0, w, h);
     const to = Math.min(FLOORS.length, Math.max(4, world.floor + 1));
-    const from = Math.max(1, to - 4);
-    drawMobile(pen, world, { from, to, box: { x: w * 0.03, y: h * 0.08, w: w * 0.94, h: h * 0.88 }, time });
+    const from = Math.max(1, to - 3);
+    drawMobile(pen, world, { from, to, box: { x: w * 0.03, y: h * 0.02, w: w * 0.94, h: h * 0.96 }, time });
     const done = whatHasBeenDone(world);
     const facts = [[`${done.seen}/${done.all}`, 'ROOMS SEEN'], [done.tipped, 'TIPPED OFF'], [done.cut, done.cut === 1 ? 'CHAIN CUT' : 'CHAINS CUT'], [done.fallen, done.fallen === 1 ? 'ROOM FELL' : 'ROOMS FELL'], [done.held, done.held === 1 ? 'DOOR HELD BY BALLAST' : 'DOORS HELD BY BALLAST']];
     const line = facts.map(([n, words]) => `<div><b>${n}</b><span>${words}</span></div>`).join('');

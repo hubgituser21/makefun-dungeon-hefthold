@@ -11,7 +11,7 @@ body { font-family: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif; fo
 
 .head { position: absolute; left: calc(var(--u) * 2); top: calc(var(--u) * 1.8); font-size: calc(var(--u) * 2.5); letter-spacing: .03em; padding: .28em .7em .22em; background: var(--paper); border: calc(var(--u) * .28) solid var(--ink); box-shadow: 0 calc(var(--u) * .45) 0 rgba(43, 23, 18, .35); }
 #hud .head.boss { min-width: calc(var(--u) * 46); color: #fff6df; font-size: calc(var(--u) * 3); background: linear-gradient(90deg, var(--red) var(--left), var(--ink) var(--left)); }
-#hud.cover .head { font-size: calc(var(--u) * 3.9); background: var(--red); color: var(--paper); border-color: var(--dark); transform: rotate(-1.6deg); padding: .22em .55em .16em; }
+#hud.cover .head { top: calc(var(--u) * 1.3); font-size: calc(var(--u) * 3.6); background: var(--red); color: var(--paper); border-color: var(--dark); transform: rotate(-1.6deg); padding: .22em .55em .16em; }
 
 .map { position: absolute; right: calc(var(--u) * 2); top: calc(var(--u) * 1.8); width: calc(var(--u) * 21); height: calc(var(--u) * 19.5); background: rgba(246, 234, 208, .92); border: calc(var(--u) * .28) solid var(--ink); box-shadow: 0 calc(var(--u) * .45) 0 rgba(43, 23, 18, .35); }
 .map .mobile { position: absolute; inset: 0 0 calc(var(--u) * 3.6) 0; width: 100%; height: calc(100% - var(--u) * 3.6); }

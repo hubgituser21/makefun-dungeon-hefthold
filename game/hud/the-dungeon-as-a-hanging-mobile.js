@@ -24,7 +24,7 @@ export function layMobile(world, from, to, box) {
     const rooms = world.floors[f - 1].keys.map((k) => world.rooms[k]).sort(byPlace);
     rooms.forEach((room, k) => {
       const x = box.x + box.w / 2 + (k - (rooms.length - 1) / 2) * wide;
-      spots.set(room.key, { room, x, y: box.y + (f - from + 0.67) * tier + (k % 2 ? tier * 0.05 : 0), bar: box.y + (f - from + 0.12) * tier, w: wide * 0.76, h: tier * 0.21 });
+      spots.set(room.key, { room, x, y: box.y + (f - from + 0.7) * tier + (k % 2 ? tier * 0.04 : 0), bar: box.y + (f - from + 0.22) * tier, w: wide * 0.76, h: tier * 0.2 });
     });
   }
   return { spots, tier, wide };
@@ -36,13 +36,14 @@ export function drawMobile(pen, world, { from, to, box, time = 0, words = true }
   const thick = Math.max(1.5, tier * 0.028);
   pen.lineCap = 'round';
   pen.lineJoin = 'round';
-  for (let f = from; f <= to; f++) drawBar(pen, world, f, spots, box, tier, thick, words, from);
+  for (let f = from; f <= to; f++) drawBar(pen, world, f, spots, box, tier, thick, from);
   for (const spot of spots.values()) drawLinks(pen, world, spot, spots, thick);
   for (const spot of spots.values()) drawPlate(pen, world, spot, thick, time, words);
+  if (words) for (let f = from; f <= to; f++) drawTag(pen, world, f, spots, box, tier, thick);
   return spots;
 }
 
-function drawBar(pen, world, floor, spots, box, tier, thick, words, from) {
+function drawBar(pen, world, floor, spots, box, tier, thick, from) {
   const row = [...spots.values()].filter((s) => s.room.floor === floor);
   if (!row.length) return;
   const y = row[0].bar;
@@ -54,12 +55,27 @@ function drawBar(pen, world, floor, spots, box, tier, thick, words, from) {
   pen.strokeStyle = floor === world.floor ? RED : BRASS;
   pen.lineWidth = thick * 3.4;
   line(pen, x0, y, x1, y);
-  if (!words) return;
-  pen.fillStyle = floor === world.floor ? DARK_RED : INK;
+}
+
+/** Why this floor is harder than the one above it, on a paper tag at the end of its bar. */
+function drawTag(pen, world, floor, spots, box, tier, thick) {
+  const row = [...spots.values()].find((s) => s.room.floor === floor);
+  if (!row) return;
+  const size = Math.round(tier * 0.19);
+  const here = floor === world.floor;
+  const text = `${floor}  ${FLOORS[floor - 1].why}`;
+  pen.font = `800 ${size}px ${FONT}`;
   pen.textAlign = 'left';
-  pen.textBaseline = 'bottom';
-  pen.font = `800 ${Math.round(tier * 0.17)}px ${FONT}`;
-  pen.fillText(`${floor}  ${FLOORS[floor - 1].name}`, box.x, y - thick * 2.4);
+  pen.textBaseline = 'middle';
+  const w = pen.measureText(text).width + size;
+  const y = row.bar - size * 0.62;
+  pen.fillStyle = here ? RED : '#f6ead0';
+  pen.strokeStyle = INK;
+  pen.lineWidth = thick * 0.8;
+  pen.fillRect(box.x, y - size * 0.66, w, size * 1.32);
+  pen.strokeRect(box.x, y - size * 0.66, w, size * 1.32);
+  pen.fillStyle = here ? '#fff6df' : INK;
+  pen.fillText(text, box.x + size * 0.5, y + size * 0.06);
 }
 
 function drawPlate(pen, world, { room, x, y, bar, w, h }, thick, time, words) {
