@@ -33,7 +33,7 @@ export class Meshes {
     gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, VERTEX_BYTES, 24);
     gl.enableVertexAttribArray(3);
     gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, VERTEX_BYTES, 28);
-    this.byName.set(name, { vao, buffer, count, list: [], shadow: true });
+    this.byName.set(name, { vao, buffer, count, list: [], box: boxOf(bytes) });
   }
 
   drop(name) {
@@ -98,4 +98,17 @@ export class Meshes {
     }
     gl.bindVertexArray(null);
   }
+}
+
+/** The smallest and largest corner of a mesh. */
+function boxOf(floats) {
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (let v = 0; v < floats.length; v += VERTEX_BYTES / 4) {
+    for (let k = 0; k < 3; k++) {
+      lo[k] = Math.min(lo[k], floats[v + k]);
+      hi[k] = Math.max(hi[k], floats[v + k]);
+    }
+  }
+  return [lo, hi];
 }

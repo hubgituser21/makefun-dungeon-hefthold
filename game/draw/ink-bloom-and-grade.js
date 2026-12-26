@@ -57,7 +57,7 @@ void main() {
   color = film(color * 0.92);
   float grey = dot(color, vec3(0.3, 0.59, 0.11));
   color = mix(vec3(grey), color, 1.14);
-  color = mix(color, vec3(0.72, 0.06, 0.03), uHurt * smoothstep(0.12, 0.6, dot(m, m) * 1.6));
+  color = mix(color, vec3(0.72, 0.06, 0.03), uHurt * 0.7 * smoothstep(0.2, 0.75, dot(m, m) * 1.6));
   outColor = vec4(pow(max(color, 0.0), vec3(1.0 / 2.2)), 1.0);
 }`;
 

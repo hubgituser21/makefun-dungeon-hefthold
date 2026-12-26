@@ -54,7 +54,7 @@ float lampLight(highp sampler2DShadow map, mat4 see, vec3 p, vec3 n) {
 void main() {
   float left = clamp(1.0 - (vPos.y - uTopFade) / 4.5, 0.0, 1.0);
   if (left <= 0.02) discard;
-  if (vTint.a < 0.0 && hash(floor(vec3(gl_FragCoord.xy, 2.0))) < -vTint.a) discard;
+  left *= 1.0 + min(0.0, vTint.a);
   float metal = vMat.x; float gloss = vMat.y; float grain = vMat.z; float soft = vMat.w;
   vec3 n = normalize(vNor);
   vec3 base = pow(vCol.rgb, vec3(2.2)) * vTint.rgb;
@@ -62,9 +62,9 @@ void main() {
     float g = grainAt(vObj);
     vec2 e = vec2(0.09, 0.0);
     vec3 slope = vec3(noise((vObj + e.xyy) * 4.0), noise((vObj + e.yxy) * 4.0), noise((vObj + e.yyx) * 4.0)) - noise(vObj * 4.0);
-    n = normalize(n - slope * grain * 1.1);
-    base *= mix(1.0, 0.66 + g * 0.7, grain);
-    base = mix(base, base * vec3(0.72, 0.8, 0.7), grain * smoothstep(0.58, 0.8, noise(vObj * 0.8 + 7.0)) * 0.6);
+    n = normalize(n - slope * grain * 0.55);
+    base *= mix(1.0, 0.76 + g * 0.5, grain);
+    base = mix(base, base * vec3(0.72, 0.8, 0.7), grain * smoothstep(0.58, 0.8, noise(vObj * 0.8 + 7.0)) * 0.35);
   }
   vec3 eye = normalize(uEye - vPos);
   float up = n.y * 0.5 + 0.5;

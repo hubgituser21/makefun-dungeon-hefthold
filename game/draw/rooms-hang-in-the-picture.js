@@ -5,7 +5,7 @@ import { doorOpen } from '../rules/doors-open-at-one-tilt.js';
 import { roomShapes } from '../models/room-of-hewn-stone.js';
 import { lightOf } from '../models/colours.js';
 import { multiply, placed } from './matrices.js';
-import { floorLevel, onFloor, panMatrix } from './where-things-stand.js';
+import { FLOOR_DROP, floorLevel, onFloor, panMatrix } from './where-things-stand.js';
 
 const LINK = 0.62;
 const ARM = 1.45;
@@ -31,8 +31,8 @@ export function drawRoomShell(picture, world, room, here, time) {
     const name = roomMesh(meshes, room, pan, () => picture.mayBuild(here));
     if (name) meshes.put(name, matrices[k]);
   });
-  drawChains(meshes, room, matrices, time);
-  if (room.beam) drawBeam(meshes, room);
+  drawChains(picture, room, matrices, time, here);
+  if (room.beam) drawBeam(meshes, room, room.floor > picture.floor ? 5 : 14);
   drawDoors(picture, world, room, matrices, here);
   drawShelves(meshes, room);
   if (room.liftAt) {
@@ -43,8 +43,25 @@ export function drawRoomShell(picture, world, room, here, time) {
   return matrices;
 }
 
-function drawChains(meshes, room, matrices, time) {
-  const top = floorLevel(room.floor) + (room.beam ? 7.2 : CHAIN_TOP);
+/** Chains between the eye and the weigher turn glassy, so that nothing hides the fight. */
+function hidesTheFight(picture, x, y, z) {
+  const { eye } = picture.camera;
+  const [px, py, pz] = picture.watched;
+  const dx = px - eye[0];
+  const dy = py - eye[1];
+  const dz = pz - eye[2];
+  const t = ((x - eye[0]) * dx + (y - eye[1]) * dy + (z - eye[2]) * dz) / (dx * dx + dy * dy + dz * dz);
+  if (t > 1 || t < 0) return 0;
+  const off = Math.hypot(x - eye[0] - dx * t, y - eye[1] - dy * t, z - eye[2] - dz * t);
+  return -0.8 * Math.max(0, Math.min(1, (3.4 - off) / 1.6));
+}
+
+/** Chains of a room that hangs nearer to the eye would cross the whole picture, so they stay glass above the floor. */
+const crossesThePicture = (picture, room, y) => (room.oz > picture.hereZ && y > floorLevel(room.floor) + 1.5 ? -0.93 : 0);
+
+function drawChains(picture, room, matrices, time, here) {
+  const { meshes } = picture;
+  const top = floorLevel(room.floor) + (room.beam ? 7.2 : room.floor > picture.floor ? FLOOR_DROP - 6.5 : CHAIN_TOP);
   for (const c of room.chains) {
     const pan = room.pans[c.pan];
     const m = matrices[c.pan];
@@ -57,18 +74,18 @@ function drawChains(meshes, room, matrices, time) {
     for (let k = 0, y = from; y < top + 3; k++, y += LINK) {
       const loose = c.cut ? sway * (1 - Math.min(1, (y - from) / 9)) : 0;
       const big = c.sound ? 1.7 : 1.18;
-      meshes.put(worn && !c.sound ? 'chain-worn' : 'chain-link', placed(foot[0] + loose + jolt, y, foot[2] + loose * 0.4, 0, k % 2 ? Math.PI / 2 : 0, Math.PI / 2, big));
+      meshes.put(worn && !c.sound ? 'chain-worn' : 'chain-link', placed(foot[0] + loose + jolt, y, foot[2] + loose * 0.4, 0, k % 2 ? Math.PI / 2 : 0, Math.PI / 2, big), 1, 1, 1, here ? hidesTheFight(picture, foot[0], y, foot[2]) : room.floor === picture.floor ? crossesThePicture(picture, room, y) : 0);
       if (c.sound) y += LINK * 0.45;
     }
   }
 }
 
-function drawBeam(meshes, room) {
+function drawBeam(meshes, room, links) {
   const y = floorLevel(room.floor) + 8;
   const [a, b] = room.pans;
   const lean = Math.atan2(b.lift - a.lift, 10.4);
   meshes.put('beam', placed(room.ox, y, room.oz, 0, 0, lean));
-  for (let k = 0; k < 14; k++) meshes.put('chain-link', placed(room.ox, y + 0.8 + k * 0.9, room.oz, 0, k % 2 ? Math.PI / 2 : 0, Math.PI / 2, 1.7));
+  for (let k = 0; k < links; k++) meshes.put('chain-link', placed(room.ox, y + 0.8 + k * 0.9, room.oz, 0, k % 2 ? Math.PI / 2 : 0, Math.PI / 2, 1.7));
 }
 
 /** A bridge between two rooms hangs level at the height it was built for; its bars sink when both sills meet it. */

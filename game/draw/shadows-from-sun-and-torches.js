@@ -7,6 +7,8 @@ import { SHADOW_FRAGMENT, SHADOW_VERTEX } from './stone-in-torchlight-shader.js'
 const SUN_SIZE = 2048;
 const LAMP_SIZE = 1024;
 const NO_SHADOW = /^(chain|glow|flame|bridge-chain)/;
+/** A torch does not stand in its own light. */
+const OWN_LIGHT = /^lamp(-rod)?$/;
 
 export class Shadows {
   constructor(gl) {
@@ -28,23 +30,23 @@ export class Shadows {
     gl.polygonOffset(1.6, 3);
     const eye = [middle[0] + sunDir[0] * 40, middle[1] + sunDir[1] * 40, middle[2] + sunDir[2] * 40];
     this.sunSee = multiply(orthographic(half, 1, 90), lookAt(eye, middle));
-    this.render(this.sun, this.sunSee, meshes);
+    this.render(this.sun, this.sunSee, meshes, () => true);
     for (let k = 0; k < 2; k++) {
       const at = torches[k];
       if (!at) continue;
       const see = multiply(perspective(2.36, 1, 0.45, 26), lookAt([at.x, at.y, at.z], [at.x, at.y - 1, at.z], [0, 0, -1]));
       this.lampSee.set(see, k * 16);
-      this.render(this.lamps[k], see, meshes);
+      this.render(this.lamps[k], see, meshes, (name) => !OWN_LIGHT.test(name));
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
   }
 
-  render(into, see, meshes) {
+  render(into, see, meshes, also) {
     const { gl } = this;
     gl.bindFramebuffer(gl.FRAMEBUFFER, into.f);
     gl.viewport(0, 0, into.width, into.height);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(this.pass.at.uSee, false, see);
-    meshes.draw((name) => !NO_SHADOW.test(name) && this.casts(name));
+    meshes.draw((name) => !NO_SHADOW.test(name) && this.casts(name) && also(name));
   }
 }

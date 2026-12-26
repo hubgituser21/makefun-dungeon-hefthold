@@ -23,12 +23,12 @@ export function drawThings(picture, room, matrices, time, live) {
   for (const b of room.bodies) {
     if (b.gone) continue;
     if (b.kind === 'player') {
-      drawWeigher(meshes, b, standOn(room, matrices, b, 0.45, Math.atan2(b.ax, b.az)), time);
+      drawWeigher(meshes, b, standOn(room, matrices, b, 0.45, Math.atan2(b.ax, b.az), 1.18), time);
       if (b.hoist) drawHoisted(picture, room, matrices, b, time);
     } else if (b.kind === 'foe' || b.kind === 'corpse') {
       const type = b.bodyOf ?? b.type;
       const yaw = b.ax === undefined ? b.turn : Math.atan2(b.ax, b.az);
-      const base = standOn(room, matrices, b, b.kind === 'foe' ? 0.35 : 0, yaw, b.boss ? 1 : 1.08);
+      const base = standOn(room, matrices, b, b.kind === 'foe' ? 0.35 : 0, yaw, b.boss ? 1.1 : 1.24);
       drawCreature(meshes, type, picture.creatures[type], base, b, poseOf(b, live ? time : 1));
     } else drawLoose(picture, room, matrices, b, time);
   }
@@ -42,7 +42,7 @@ export function drawThings(picture, room, matrices, time, live) {
 function drawLoose(picture, room, matrices, b, time) {
   const { meshes } = picture;
   const heavy = b.kind === 'silver' && !b.sack ? 0.75 + Math.min(0.7, b.kg * 0.09) : 1;
-  let base = standOn(room, matrices, b, 0, b.kind === 'chest' || b.kind === 'stall' ? 0 : b.turn, heavy * (b.kind === 'gear' ? 1.15 : 1));
+  let base = standOn(room, matrices, b, 0, b.kind === 'chest' || b.kind === 'stall' ? 0 : b.turn, heavy * (b.kind === 'gear' ? 1.35 : b.kind === 'silver' || b.kind === 'tonic' ? 1.2 : 1));
   if (b.y > 0 && !b.fall) base = multiply(base, placed(0, 0.3, 0, b.spin * 0.8, 0, b.spin * 0.6));
   if (b.tipped) base = multiply(base, placed(0.4, 0.3, 0, 0, 0, -1.5));
   if (b.kind === 'barrel' && b.sliding > 0.2) base = multiply(base, placed(0, 0.42, 0, Math.PI / 2, 0, time * 5));
@@ -56,7 +56,7 @@ function drawLoose(picture, room, matrices, b, time) {
 
 function drawHoisted(picture, room, matrices, p, time) {
   const above = { ...p.hoist, x: p.x, z: p.z, y: 0, pan: p.pan, fall: false, ax: undefined, wx: 0, wz: 0, turn: 0 };
-  const base = multiply(standOn(room, matrices, p, 0.45, Math.atan2(p.ax, p.az)), placed(0, 1.75, 0));
+  const base = multiply(standOn(room, matrices, p, 0.45, Math.atan2(p.ax, p.az), 1.18), placed(0, 1.75, 0));
   if (above.kind === 'corpse') drawCreature(picture.meshes, above.bodyOf, picture.creatures[above.bodyOf], base, above, poseOf(above, time));
   else picture.meshes.put(meshOf(above), base);
 }

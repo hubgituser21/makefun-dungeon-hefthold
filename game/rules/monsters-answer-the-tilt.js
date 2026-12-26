@@ -30,7 +30,7 @@ export const MONSTERS = {
 };
 
 export const BOSSES = {
-  bailiff: { name: 'THE TWO-PAN BAILIFF', brain: 'bailiff', kg: 260, hp: 330, harm: 16, speed: 2.0, grip: 26, r: 1.05, land: 1, says: 'fights from whichever pan is higher' },
+  bailiff: { name: 'THE TWO-PAN BAILIFF', brain: 'bailiff', kg: 260, hp: 300, harm: 14, speed: 2.0, grip: 26, r: 1.05, land: 1, says: 'fights from whichever pan is higher' },
   tallowmother: { name: 'MOTHER TALLOW', brain: 'tallowmother', kg: 300, hp: 520, harm: 18, speed: 1.6, grip: 22, r: 1.2, land: 2, says: 'grows with every barrel she drinks' },
   rainwright: { name: 'THE RAINWRIGHT', brain: 'rainwright', kg: 210, hp: 640, harm: 19, speed: 2.4, grip: 30, r: 1.0, land: 3, says: 'floods the high side and cuts the low one' },
   lastweight: { name: 'THE LAST COUNTERWEIGHT', brain: 'lastweight', kg: 420, hp: 860, harm: 24, speed: 1.7, grip: 20, r: 1.3, land: 4, says: 'outweighs the whole floor' },

@@ -88,7 +88,7 @@ function paintWedge(picture, room, matrices, p) {
   if (!s.landed) {
     const from = a - s.side * wedge.half;
     fan(picture, at, p.x, p.z, wedge.reach, from, from + s.side * wedge.half * 2 * Math.min(1, t * 2), 0.5, [...REACH, 0.2], null);
-  } else fan(picture, at, p.x, p.z, wedge.reach, a - wedge.half, a + wedge.half, 0.5, [2.4, 1.9, 1.1, Math.max(0, 0.75 - (t - 0.5) * 1.8)], null);
+  } else fan(picture, at, p.x, p.z, wedge.reach, a - wedge.half, a + wedge.half, 0.5, [2.4, 1.9, 1.1, Math.max(0, 0.5 - (t - 0.5) * 1.3)], null);
 }
 
 function paintLanding(picture, room, matrices, spot, time) {

@@ -1,5 +1,4 @@
 /** One frame of the dungeon: rooms on this floor, the floor waiting below, everything on them, light, shadow and finish. */
-import { LANDS } from '../rules/floors-hang-by-fewer-chains.js';
 import { CREAM_HALLS } from '../models/creatures-of-the-cream-halls.js';
 import { RAIN_CISTERNS } from '../models/creatures-of-the-rain-cisterns.js';
 import { ROOTLESS_DEEP } from '../models/creatures-of-the-rootless-deep.js';
@@ -15,6 +14,7 @@ import { paintFloor } from './floor-shows-what-will-hit.js';
 import { bindTexture, dropTarget, openGl, program, smoothTarget, target } from './gl-canvas.js';
 import { Finish } from './ink-bloom-and-grade.js';
 import { ATTRIBUTES, Meshes } from './instanced-meshes.js';
+import { hourOf, toward } from './light-of-every-floor.js';
 import { Marks } from './marks-on-the-floor.js';
 import { drawLamps, drawRoomShell } from './rooms-hang-in-the-picture.js';
 import { Shadows } from './shadows-from-sun-and-torches.js';
@@ -23,8 +23,6 @@ import { FRAGMENT, MAX_TORCHES, VERTEX } from './stone-in-torchlight-shader.js';
 import { Abyss } from './teal-abyss-backdrop.js';
 import { drawThings } from './things-stand-in-the-picture.js';
 import { floorLevel, onFloor } from './where-things-stand.js';
-
-const SUN = [-0.52, 0.76, 0.39];
 
 export class Picture {
   constructor(canvas) {
@@ -38,7 +36,7 @@ export class Picture {
     this.bars = new Map();
     this.lamps = new Map();
     this.level = null;
-    this.mist = null;
+    this.light = null;
     this.built = 0;
     this.width = 0;
   }
@@ -65,22 +63,23 @@ export class Picture {
   /** Draws the world as it is now. look: { aim, hurt, live, hurry } */
   draw(world, dt, time, look = {}) {
     const here = world.rooms[world.here];
-    const land = LANDS[here.land - 1];
     const goal = floorLevel(world.floor);
     const ease = look.hurry || this.level === null ? 1 : 1 - Math.exp(-dt * 5);
     this.level = (this.level ?? goal) + (goal - (this.level ?? goal)) * ease;
-    const mist = lightOf(land.mist);
-    this.mist = this.mist ? this.mist.map((v, k) => v + (mist[k] - v) * Math.min(1, ease * 0.5)) : mist;
+    this.light = toward(this.light, hourOf(look.hour ?? here.floor), look.hurry === 1 ? 1 : ease * 0.4);
     this.built = 0;
     this.meshes.clear();
     this.marks.clear();
+    this.floor = here.floor;
+    this.hereZ = here.oz;
+    this.watched = [here.ox + world.weigher.x, floorLevel(here.floor) + 1, here.oz + world.weigher.z];
     const lights = this.standRooms(world, here, dt, time, look);
     this.camera.aim(this.width / this.height, time);
     const { right, up } = this.camera.axes();
     this.sparks.draw(this.marks, right, up);
     this.meshes.upload();
     const middle = [here.ox, floorLevel(here.floor), here.oz];
-    this.shadows.draw(this.meshes, SUN, middle, lights, look.wide ? 26 : 15, (name) => !name.startsWith('room/') || name.startsWith(`room/${here.key}/`));
+    this.shadows.draw(this.meshes, this.light.from, middle, lights, look.wide ? 26 : 15, (name) => !name.startsWith('room/') || name.startsWith(`room/${here.key}/`));
     this.paint(here, lights, time, look);
   }
 
@@ -100,7 +99,7 @@ export class Picture {
         drawThings(this, room, matrices, time, own);
         if (own) {
           this.here = { room, matrices };
-          for (const l of lamps) lights.push({ ...l, reach: 15, power: 3.4 * l.strength });
+          for (const l of lamps) lights.push({ ...l, reach: 15, power: this.light.torch * l.strength });
           this.fires(room, matrices, time, more);
           paintFloor(this, room, matrices, world.weigher, look.aim, time);
         } else if (f === here.floor || depth > 1) for (const l of lamps) more.push({ ...l, reach: 10, power: 4, far: Math.hypot(room.ox - here.ox, room.oz - here.oz) });
@@ -140,18 +139,19 @@ export class Picture {
     gl.depthMask(true);
     gl.clearDepth(1);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    this.abyss.draw(this.mist, time, camera.at[0] * 0.02, -camera.at[2] * 0.02 + camera.at[1] * 0.03, this.width / this.height);
+    this.abyss.draw(this.light.mist, time, camera.at[0] * 0.02, -camera.at[2] * 0.02 + camera.at[1] * 0.03, this.width / this.height);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.useProgram(stone.p);
     const { at } = stone;
     gl.uniformMatrix4fv(at.uSee, false, camera.see);
     gl.uniform3fv(at.uEye, camera.eye);
-    gl.uniform3fv(at.uSunDir, SUN);
-    gl.uniform3f(at.uSunColor, 0.98, 0.82, 0.58);
-    gl.uniform3f(at.uSkyColor, 0.2, 0.26, 0.26);
-    gl.uniform3f(at.uDeepColor, this.mist[0] * 0.5, this.mist[1] * 0.5, this.mist[2] * 0.5);
-    gl.uniform3fv(at.uMist, this.mist);
+    const { from, sun, sky, mist } = this.light;
+    gl.uniform3fv(at.uSunDir, from);
+    gl.uniform3fv(at.uSunColor, sun);
+    gl.uniform3fv(at.uSkyColor, sky);
+    gl.uniform3f(at.uDeepColor, mist[0] * 0.5, mist[1] * 0.5, mist[2] * 0.5);
+    gl.uniform3fv(at.uMist, mist);
     gl.uniform1f(at.uFloorY, this.level);
     gl.uniform1f(at.uTopFade, this.level + (look.top ?? 7.5));
     gl.uniform1f(at.uTime, time);

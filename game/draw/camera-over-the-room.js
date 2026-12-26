@@ -24,7 +24,7 @@ export class Camera {
     const want = [
       room.ox + p.x * 0.62 + pan.cx * 0.1,
       floorLevel(room.floor) + pan.lift * 0.5 + (p.fall ? Math.max(-14, p.y) * 0.8 : 0) + 0.4,
-      room.oz + p.z * 0.6 + 0.4,
+      room.oz + p.z * 0.6 + 1.5,
     ];
     const ease = hurry || 1 - Math.exp(-dt * 5);
     for (let k = 0; k < 3; k++) this.at[k] += (want[k] - this.at[k]) * ease;

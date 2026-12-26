@@ -16,6 +16,7 @@ export function strainChain(room, chain, harm) {
   if (chain.hp > 0) return false;
   chain.hp = 0;
   chain.cut = true;
+  chain.snapped = true;
   room.events.push({ t: 'snap', x: chain.x, z: chain.z, left: chainsLeft(room) });
   if (chainsLeft(room, chain.pan) === 0) room.dropping = room.dropping || 0.0001;
   return true;
