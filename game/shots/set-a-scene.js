@@ -3,10 +3,8 @@ import { nearestFloor } from '../rules/what-falls-waits-below.js';
 import { GEAR } from '../rules/gear-changes-the-fight.js';
 import { makeFoe } from '../rooms/place-things-in-a-room.js';
 import { enterRoom } from '../play/cross-bridges-and-ride-lifts.js';
-import { stepWorld } from '../play/step-the-whole-dungeon.js';
 import { thingAt } from '../sim/harm-and-death.js';
 import { settleRoom } from '../sim/room-sways-on-its-chains.js';
-import { IDLE } from '../sim/step-one-room.js';
 import { gearGrip } from '../sim/weights-thrown-and-picked-up.js';
 
 const LOOSE = {
@@ -40,11 +38,4 @@ export function layOut(room, p, things) {
     else room.bodies.push(Object.assign(makeFoe(room, kind, x, z), { vx: kg ?? 0 }));
   }
   settleRoom(room);
-}
-
-/** Runs the world for some steps with one input, or with one made anew for every step. */
-export function play(world, steps, input = IDLE) {
-  const events = [];
-  for (let k = 0; k < steps; k++) events.push(...stepWorld(world, { ...IDLE, stop: world.weigher.stop, slot: world.weigher.slot, ...(typeof input === 'function' ? input(k) : input) }));
-  return events;
 }

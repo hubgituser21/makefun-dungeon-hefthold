@@ -1,5 +1,5 @@
 /** The dungeon drawn as what it is, a hanging mobile: a bar for each floor, rooms under it, each leaning as it leans now. */
-import { doorOpen } from '../rules/doors-open-at-one-tilt.js';
+import { heldByBallast, wayBackOpen } from '../rules/doors-open-at-one-tilt.js';
 import { chainsLeft } from '../rules/cut-chains-stay-cut.js';
 import { steepness } from '../rules/every-coin-tips-the-room.js';
 import { FLOORS, LANDS } from '../rules/floors-hang-by-fewer-chains.js';
@@ -24,7 +24,7 @@ export function layMobile(world, from, to, box) {
     const rooms = world.floors[f - 1].keys.map((k) => world.rooms[k]).sort(byPlace);
     rooms.forEach((room, k) => {
       const x = box.x + box.w / 2 + (k - (rooms.length - 1) / 2) * wide;
-      spots.set(room.key, { room, x, y: box.y + (f - from + 0.66) * tier + (k % 2 ? tier * 0.07 : 0), bar: box.y + (f - from + 0.12) * tier, w: wide * 0.66, h: tier * 0.17 });
+      spots.set(room.key, { room, x, y: box.y + (f - from + 0.67) * tier + (k % 2 ? tier * 0.05 : 0), bar: box.y + (f - from + 0.12) * tier, w: wide * 0.76, h: tier * 0.21 });
     });
   }
   return { spots, tier, wide };
@@ -81,7 +81,7 @@ function drawPlate(pen, world, { room, x, y, bar, w, h }, thick, time, words) {
       pen.strokeStyle = RED;
       line(pen, x + u, bar, x + u + 3, bar + (y - bar) * 0.3);
       line(pen, foot[0], foot[1], foot[0] - 3, foot[1] - (y - bar) * 0.16);
-      if (words) cross(pen, x + u + 2, bar + (y - bar) * 0.45, thick * 3.2);
+      if (words && c.snapped) cross(pen, x + u + 2, bar + (y - bar) * 0.45, thick * 3.2);
     } else {
       pen.strokeStyle = '#4a372c';
       line(pen, x + u, bar, foot[0], foot[1]);
@@ -90,13 +90,27 @@ function drawPlate(pen, world, { room, x, y, bar, w, h }, thick, time, words) {
   const slab = [corner(-w / 2, -h / 2), corner(w / 2, -h / 2), corner(w / 2, h / 2), corner(-w / 2, h / 2)];
   const top = [corner(-w / 2 + h * 0.5, -h * 1.05), corner(w / 2 + h * 0.5, -h * 1.05)];
   pen.globalAlpha = room.seen ? 1 : 0.55;
-  shape(pen, slab, here ? RED : land.trim, INK, thick);
+  shape(pen, slab, here ? RED : room.fallenFrom ? DARK_RED : land.trim, INK, thick);
   shape(pen, [slab[0], top[0], top[1], slab[1]], here ? '#ff7a4d' : land.stone, INK, thick);
   pen.globalAlpha = 1;
+  if (room.fallenFrom) drawFallen(pen, x, y, lean, h);
   if (here) drawYou(pen, x + (world.weigher.x / room.w) * w, y - h * 0.8, h);
   if (!words || !room.seen) return;
   const silver = room.bodies.reduce((n, b) => n + (b.kind === 'silver' || b.kind === 'anvil' || b.kind === 'corpse' ? b.kg : 0), 0);
   if (silver > 0 && !here) drawPile(pen, ...corner(tilt * w * 0.024, -h * 0.8), h, silver);
+}
+
+/** A room that came down from the floor above says so on its own slab. */
+function drawFallen(pen, x, y, lean, h) {
+  pen.save();
+  pen.translate(x, y);
+  pen.rotate(lean);
+  pen.fillStyle = '#fff6df';
+  pen.textAlign = 'center';
+  pen.textBaseline = 'middle';
+  pen.font = `800 ${Math.round(h * 0.98)}px ${FONT}`;
+  pen.fillText('FELL', 0, h * 0.06);
+  pen.restore();
 }
 
 function drawLinks(pen, world, spot, spots, thick) {
@@ -104,9 +118,11 @@ function drawLinks(pen, world, spot, spots, thick) {
     const next = spots.get(d.to);
     if (!next || next.room.floor !== spot.room.floor || d.to < spot.room.key) continue;
     if (!spot.room.seen && !next.room.seen) continue;
-    const open = doorOpen(world.rooms, spot.room, d, world.weigher.stats.slack);
+    const far = next.room.doors.find((e) => e.to === spot.room.key);
+    const open = wayBackOpen(spot.room, d) && wayBackOpen(next.room, far);
+    const held = heldByBallast(spot.room, d) || heldByBallast(next.room, far);
     pen.strokeStyle = open ? BRASS : RED;
-    pen.lineWidth = thick * 1.5;
+    pen.lineWidth = thick * (held ? 2.4 : 1.5);
     pen.setLineDash(open ? [] : [thick * 2, thick * 3]);
     const low = Math.abs(spot.x - next.x) * 0.2 + spot.h;
     pen.beginPath();
@@ -114,6 +130,7 @@ function drawLinks(pen, world, spot, spots, thick) {
     pen.quadraticCurveTo((spot.x + next.x) / 2, Math.max(spot.y, next.y) + low, next.x, next.y);
     pen.stroke();
     pen.setLineDash([]);
+    if (held && open) drawPile(pen, (spot.x + next.x) / 2, (Math.max(spot.y, next.y) + low + (spot.y + next.y) / 2) / 2 + spot.h * 0.4, spot.h * 1.5, 200);
   }
 }
 
@@ -180,8 +197,6 @@ export function whatHasBeenDone(world) {
   const rooms = Object.values(world.rooms).filter((r) => r.seen || r.fallenFrom);
   const cut = rooms.reduce((n, r) => n + r.chains.filter((c) => c.snapped).length, 0);
   let held = 0;
-  for (const room of rooms) for (const d of room.doors) if (d.crossed && d.from < d.to && doorOpen(world.rooms, room, d, world.weigher.stats.slack) && ballastKg(room) >= 20) held++;
+  for (const room of rooms) for (const d of room.doors) if (d.crossed && heldByBallast(room, d)) held++;
   return { seen: rooms.length, all: Object.keys(world.rooms).length, cut, held, fallen: world.fallenRooms, tipped: world.tippedOff, steepest: Math.round(Math.max(0, ...rooms.map((r) => steepness(r.pans[0])))), chains: rooms.reduce((n, r) => n + chainsLeft(r), 0) };
 }
-
-const ballastKg = (room) => room.bodies.reduce((n, b) => n + (b.kind === 'silver' || b.kind === 'corpse' || b.kind === 'gear' ? b.kg : 0), 0);

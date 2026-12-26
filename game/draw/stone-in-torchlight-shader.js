@@ -94,7 +94,7 @@ void main() {
   color = mix(color, base * 3.4, vCol.a);
   color = mix(color, vec3(1.5, 1.25, 0.95), clamp(vTint.a, 0.0, 1.0) * 0.6);
   float deep = max(0.0, uFloorY - 2.2 - vPos.y);
-  float fog = 1.0 - exp(-deep * 0.058 - max(0.0, length(vPos.xz - uHere.xz) - 13.0) * 0.012);
+  float fog = 1.0 - exp(-deep * 0.058 - max(0.0, length(vPos.xz - uHere.xz) - 11.5) * 0.045);
   vec3 mist = uMist * (0.86 + 0.24 * noise(vec3(vPos.xz * 0.12, vPos.y * 0.2 - uTime * 0.05)));
   color = mix(color, mist, clamp(fog, 0.0, 0.94) * (1.0 - vCol.a * 0.55));
   outColor = vec4(color, left);

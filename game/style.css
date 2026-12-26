@@ -56,6 +56,14 @@ body { font-family: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif; fo
 .banner b { display: block; font-size: calc(var(--u) * 5.4); line-height: 1; padding: .16em .4em .08em; background: var(--red); color: #fff6df; border: calc(var(--u) * .32) solid var(--dark); white-space: nowrap; }
 .banner span { display: inline-block; margin-top: calc(var(--u) * -.4); font-size: calc(var(--u) * 2.4); padding: .3em .8em .2em; background: var(--paper); border: calc(var(--u) * .28) solid var(--ink); white-space: nowrap; }
 
+#hud.shout > :not(.banner) { display: none; }
+#hud.shout .banner { left: 50%; top: 3.5%; }
+#hud.shout .banner b { font-size: calc(var(--u) * 9.6); padding: .08em .35em 0; }
+#hud.shout.under .banner { top: auto; bottom: 2.5%; }
+#hud.shout.under .banner b { font-size: calc(var(--u) * 7.2); }
+#hud.shout.under .banner span { font-size: calc(var(--u) * 4.4); }
+#hud.shout .banner span { font-size: calc(var(--u) * 5.4); margin-top: calc(var(--u) * -.6); }
+
 .page { position: absolute; inset: 0; display: none; }
 .page.on { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .page p, .page h1, .page h2 { margin: 0; }
@@ -74,6 +82,8 @@ body { font-family: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif; fo
 .page li b { color: var(--dark); }
 .page .sum { margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 3); line-height: 1.5; background: var(--ink); color: var(--paper); padding: .5em 1.2em .4em; }
 .page .small { margin-top: calc(var(--u) * 1); font-size: calc(var(--u) * 2); background: var(--ink); color: var(--paper); padding: .4em 1em .3em; }
-.page.atlas canvas { width: 100%; flex: 1; min-height: 0; background: linear-gradient(#bfe3d2, #6dbcab 60%, #3f9484); }
-.page.atlas .legend { width: 100%; font-size: calc(var(--u) * 2.1); white-space: nowrap; padding: .5em 1em .4em; background: var(--ink); color: var(--paper); letter-spacing: .03em; word-spacing: .1em; }
-.page.atlas .legend b { color: #ffce3a; margin-left: .9em; font-size: 1.35em; }
+.page.atlas { flex-direction: row; align-items: stretch; }
+.page.atlas canvas { flex: 1; min-width: 0; height: 100%; background: linear-gradient(#cfe9d6, #6dbcab 60%, #3f9484); }
+.page.atlas .legend { width: 25%; display: flex; flex-direction: column; justify-content: space-evenly; background: var(--ink); color: var(--paper); text-align: left; padding: 0 calc(var(--u) * 1.8); }
+.page.atlas .legend b { display: block; font-size: calc(var(--u) * 8.4); line-height: .95; color: #ffce3a; }
+.page.atlas .legend span { display: block; font-size: calc(var(--u) * 2.9); line-height: 1.05; }

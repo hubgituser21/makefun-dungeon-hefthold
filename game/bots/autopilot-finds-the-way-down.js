@@ -12,6 +12,9 @@ import { fight, walkTo } from './autopilot-fights-with-the-slope.js';
 export const EXPERT = { reaction: 0.16, dodges: 0.92, aimError: 0.04, braces: true, knows: true, wants: 5, leapHp: 40 };
 export const NOVICE = { reaction: 0.42, dodges: 0.38, aimError: 0.24, braces: false, knows: false, wants: 2, leapHp: 60 };
 
+/** Looks into every room of a floor before going down. */
+export const EXPLORER = { ...EXPERT, roams: true, leapHp: 1000 };
+
 export const makeBot = (kind, seed = 1) => ({ ...kind, dice: seed * 7919, dodgeIn: 0, stuck: 0, pressIn: 0, room: '', inRoom: 0 });
 
 /** Chooses the input for one step of the whole game. */
@@ -79,8 +82,9 @@ function gather(room, p, bot, input) {
 
 /** Heads for the lift room, or the boss of the last floor, one door at a time. */
 function travel(world, room, p, bot, input) {
-  if (room.hasLift) return rideLift(room, p, bot, input);
-  const door = doorToward(world, room);
+  const unseen = bot.roams && bot.inRoom < 45 ? doorToward(world, room, (r) => !r.seen) : null;
+  if (room.hasLift && !unseen) return rideLift(room, p, bot, input);
+  const door = unseen ?? doorToward(world, room);
   if (!door) return leap(room, p, input, bot);
   if (!doorOpen(world.rooms, room, door, p.stats.slack) && !door.barred) weighOpen(room, p, door, bot, input);
   if (input.throwIt) return undefined;
@@ -180,9 +184,10 @@ export function leap(room, p, input) {
   input.dash = p.dashIn <= 0;
 }
 
-/** The first door on the shortest way to where this floor ends. */
-function doorToward(world, room) {
-  const goal = (r) => r.hasLift || (r.floor === FLOORS.length && r.boss);
+const floorEnds = (r) => r.hasLift || (r.floor === FLOORS.length && r.boss);
+
+/** The first door on the shortest way to a room that fits: by default, where this floor ends. */
+function doorToward(world, room, goal = floorEnds) {
   const from = { [room.key]: null };
   const queue = [room.key];
   while (queue.length) {

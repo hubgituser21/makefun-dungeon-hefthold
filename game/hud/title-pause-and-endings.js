@@ -56,10 +56,11 @@ export class Pages {
     const pen = canvas.getContext('2d');
     pen.clearRect(0, 0, w, h);
     const to = Math.min(FLOORS.length, Math.max(4, world.floor + 1));
-    const from = Math.max(1, to - 5);
+    const from = Math.max(1, to - 4);
     drawMobile(pen, world, { from, to, box: { x: w * 0.03, y: h * 0.08, w: w * 0.94, h: h * 0.88 }, time });
     const done = whatHasBeenDone(world);
-    const line = `<b>${done.seen}/${done.all}</b> ROOMS SEEN <b>${done.tipped}</b> TIPPED OFF <b>${done.cut}</b> ${done.cut === 1 ? 'CHAIN' : 'CHAINS'} CUT <b>${done.fallen}</b> ${done.fallen === 1 ? 'ROOM' : 'ROOMS'} FALLEN <b>${done.held}</b> ${done.held === 1 ? 'DOOR' : 'DOORS'} HELD BY BALLAST`;
+    const facts = [[`${done.seen}/${done.all}`, 'ROOMS SEEN'], [done.tipped, 'TIPPED OFF'], [done.cut, done.cut === 1 ? 'CHAIN CUT' : 'CHAINS CUT'], [done.fallen, done.fallen === 1 ? 'ROOM FELL' : 'ROOMS FELL'], [done.held, done.held === 1 ? 'DOOR HELD BY BALLAST' : 'DOORS HELD BY BALLAST']];
+    const line = facts.map(([n, words]) => `<div><b>${n}</b><span>${words}</span></div>`).join('');
     const legend = this.box.querySelector('.legend');
     if (legend.dataset.line !== line) {
       legend.dataset.line = line;

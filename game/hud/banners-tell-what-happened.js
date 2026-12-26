@@ -8,7 +8,7 @@ const CHAINS = ['NO CHAIN', 'ONE CHAIN', 'TWO CHAINS', 'THREE CHAINS'];
 export function bannerFor(e, world) {
   switch (e.t) {
     case 'enter': {
-      if (e.waiting > 0) return { big: `${e.waiting} THING${e.waiting === 1 ? '' : 'S'} YOU TIPPED OFF`, small: e.waiting === 1 ? 'IS DOWN HERE, AND ANGRY' : 'ARE DOWN HERE, AND ANGRY', rank: 3 };
+      if (e.waiting > 0) return { big: `${e.waiting} THING${e.waiting === 1 ? '' : 'S'}`, small: `YOU TIPPED OFF ${e.waiting === 1 ? 'IS' : 'ARE'} DOWN HERE`, rank: 3 };
       const room = world.rooms[e.key];
       if (e.first && room.boss) return { big: room.boss, small: FLOORS[e.floor - 1].why, rank: 4 };
       if (e.first && world.floors[e.floor - 1].start === e.key) return { big: FLOORS[e.floor - 1].name, small: FLOORS[e.floor - 1].why, rank: 2 };

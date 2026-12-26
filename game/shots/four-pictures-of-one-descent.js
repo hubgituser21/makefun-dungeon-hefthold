@@ -1,13 +1,13 @@
 /** The four screenshots: ?shot=1 to ?shot=4. Each lays out a room, then lets the game itself run up to the moment shown. */
-import { landWhatFell } from '../play/things-and-rooms-fall-through.js';
+import { landWeigher, landWhatFell } from '../play/things-and-rooms-fall-through.js';
 import { beginDescent } from '../play/begin-a-descent.js';
 import { ThinkingAhead } from '../play/the-plan-thinks-between-frames.js';
-import { STEP } from '../sim/step-one-room.js';
 import { drawWounds } from '../feel/wounds-show-over-heads.js';
 import { stepWorld } from '../play/step-the-whole-dungeon.js';
-import { IDLE } from '../sim/step-one-room.js';
+import { settleRoom } from '../sim/room-sways-on-its-chains.js';
+import { IDLE, STEP } from '../sim/step-one-room.js';
 import { journeyForTheMap } from './a-journey-halfway-down.js';
-import { layOut, play, putWeigher } from './set-a-scene.js';
+import { layOut, putWeigher } from './set-a-scene.js';
 
 /** Runs the world and everything that shows it, step by step, as the game's own loop does. */
 function film(parts, world, steps, input, look = {}) {
@@ -46,8 +46,8 @@ function cover(parts, q) {
     ['kegboar', 1.4, -1.6, 2], ['page', 3, 0.3, 2], ['page', 5.6, -2, 2], ['linkrat', 5.2, -0.6, 2], ['kegboar', 8.2, 0.1, 6], ['page', 8.3, -1.2, 5],
   ]);
   const aim = { ax: -1.9, az: 0 };
-  frameOf(parts.picture.camera, room, { x: Number(q.get('x') ?? 0.7), y: 0, z: Number(q.get('z') ?? 0.9), far: Number(q.get('far') ?? 24), pitch: Number(q.get('pitch') ?? 0.76), yaw: Number(q.get('yaw') ?? 0.16) });
-  film(parts, world, Number(q.get('at') ?? 34), (k) => ({ ...aim, swing: k > 4, brace: true, stop: 3, slot: 1 }), { hour: Number(q.get('hour') ?? 0) || undefined });
+  frameOf(parts.picture.camera, room, { x: Number(q.get('x') ?? 1), y: 0, z: Number(q.get('z') ?? 1.9), far: Number(q.get('far') ?? 23.5), pitch: Number(q.get('pitch') ?? 0.72), yaw: Number(q.get('yaw') ?? 0.16) });
+  film(parts, world, Number(q.get('at') ?? 28), (k) => ({ ...aim, swing: k > 4, brace: true, stop: 3, slot: 1 }), { hour: Number(q.get('hour') ?? 0) || undefined });
   const words = new ThinkingAhead().now(room, 5.5, 1.5);
   parts.hud.root.classList.add('cover');
   return { world, line: { words, mood: 'plan' }, headline: 'EVERY COIN TIPS THE ROOM.', look: { hour: Number(q.get('hour') ?? 0) || undefined } };
@@ -56,29 +56,48 @@ function cover(parts, q) {
 /** 2: down a floor, among everything that was tipped off the one above. */
 function waiting(parts, q) {
   const world = beginDescent(11);
-  const above = putWeigher(world, 'f4b', 0, 0, { pack: ['anvilhead', 'plumbline', 'chainmail'], silver: 40, hp: 62, slot: 0, stop: 2 });
-  const crowd = ['page', 'kegboar', 'dripcook', 'censerape', 'ooze', 'crabclerk', 'snitch'];
-  layOut(above, world.weigher, crowd.map((type, k) => [type, Math.cos(k * 0.9) * 3, Math.sin(k * 0.9) * 3]));
-  above.fell = above.bodies.filter((b) => b.kind === 'foe');
+  const above = putWeigher(world, 'f3b', 1, 0, { pack: ['anvilhead', 'kitecloak', 'chainmail'], silver: 40, hp: 62, slot: 0, stop: 3 });
+  const below = world.rooms.f4a;
+  layOut(below, world.weigher, [['silver', -3.4, 1.8, 5], ['silver', 4.2, -2.2, 4], ['barrel', -5.6, -2.6]]);
+  below.bodies.shift();
+  const falling = [['page', -2.6, 0.9], ['kegboar', 3.3, -0.4], ['crabclerk', -2.4, -1.8], ['page', 2.7, 1.9], ['snitch', 0.2, 2.4], ['kegboar', 0.5, -2.5], ['anvil', 5, 1.6]];
+  layOut(above, world.weigher, falling);
+  for (const b of above.bodies) if (b !== world.weigher) Object.assign(b, { ax: -b.x, az: -b.z });
+  above.fell = above.bodies.filter((b) => b !== world.weigher);
   above.bodies = [world.weigher];
   landWhatFell(world, above);
-  above.weigherFell = true;
-  return { world, q };
+  Object.assign(world.weigher, { x: 0.2, z: 0.1 });
+  landWeigher(world, above);
+  const told = above.events.concat(below.events);
+  above.events = [];
+  below.events = [];
+  frameOf(parts.picture.camera, below, { x: 0.4, y: Number(q.get('y') ?? 1.5), z: -0.6, far: Number(q.get('far') ?? 16), pitch: Number(q.get('pitch') ?? 0.6), yaw: Number(q.get('yaw') ?? 0.2) });
+  film(parts, world, Number(q.get('at') ?? 26), (k) => ({ ax: 3, az: -0.4, swing: k > 8, brace: true, stop: 3 }));
+  parts.banners.hear(told, world);
+  parts.banners.step = () => {};
+  parts.hud.root.classList.add('shout');
+  return { world, line: { words: '', mood: 'plan' } };
 }
 
 /** 3: the bailiff on one pan, the weigher on the other, one beam between them. */
 function bailiff(parts, q) {
   const world = beginDescent(11);
-  const room = putWeigher(world, 'f3c', -4.4, 0.4, { pack: ['anvilhead', 'spikedboots', 'chainmail'], silver: 30, hp: 58, slot: 0, stop: 4 });
-  layOut(room, world.weigher, [['bailiff', 4.2, 0.2], ['brazier', 0, 0]].filter(([k]) => k !== 'brazier'));
-  frameOf(parts.picture.camera, room, { x: 0, y: 1.2, z: 0.6, far: Number(q.get('far') ?? 22), pitch: Number(q.get('pitch') ?? 0.62), yaw: Number(q.get('yaw') ?? 0.12) });
-  film(parts, world, Number(q.get('at') ?? 70), { ax: 4, az: 0.2, brace: true });
-  return { world, line: { words: '', mood: 'plan' } };
+  const room = putWeigher(world, 'f3c', -4.2, 0.6, { pack: ['spikedboots', 'longbeam'], silver: 12, hp: 58, slot: 0, stop: 4 });
+  const boss = room.bodies.find((b) => b.boss);
+  Object.assign(boss, { x: 4.6, z: 0.2, hp: boss.maxHp * 0.62 });
+  world.weigher.x = -4.2;
+  settleRoom(room);
+  frameOf(parts.picture.camera, room, { x: Number(q.get('x') ?? 0), y: Number(q.get('y') ?? 2.2), z: Number(q.get('z') ?? 0), far: Number(q.get('far') ?? 25), pitch: Number(q.get('pitch') ?? 0.34), yaw: Number(q.get('yaw') ?? 0.1) });
+  film(parts, world, Number(q.get('at') ?? 60), (k) => ({ ax: 4, az: 0.2, brace: true, swing: k > 20 }), { top: 9 });
+  parts.banners.hear([{ t: 'enter', key: room.key, floor: 3, first: true, waiting: 0 }], world);
+  parts.banners.step = () => {};
+  parts.hud.root.classList.add('shout', 'under');
+  return { world, line: { words: '', mood: 'plan' }, look: { top: 9 } };
 }
 
 /** 4: the whole hanging map, halfway down. */
-function atlas() {
-  return { world: journeyForTheMap(), atlas: true };
+function atlas(parts, q) {
+  return { world: journeyForTheMap(Number(q.get('seed') ?? 37), Number(q.get('floor') ?? 6)), atlas: true };
 }
 
 const PICTURES = { 1: cover, 2: waiting, 3: bailiff, 4: atlas };

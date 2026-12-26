@@ -48,6 +48,19 @@ export function doorOpen(rooms, room, door, slack = 1) {
   return Math.abs(far.bridge - heightWith(beyond, beyond.bodies, kg, far.x, far.z, far.pan)) <= SILL_SLACK * (slack + 0.35);
 }
 
+/** Whether the sill would meet its bridge if a weigher stood on it, with these things on the floor. */
+const meetsWith = (room, door, things, kg) => Math.abs(door.bridge - heightWith(room, things, kg, door.x, door.z, door.pan)) <= SILL_SLACK;
+
+/** Whether a door behind the weigher can still be used on the way back. */
+export const wayBackOpen = (room, door, kg = USUAL_KG) => !door.barred && meetsWith(room, door, room.bodies.filter((b) => b.kind !== 'player'), kg);
+
+/** A door is held by ballast when it opens with what was left lying in the room and would stay shut without it. */
+export function heldByBallast(room, door, kg = USUAL_KG) {
+  const still = room.bodies.filter((b) => b.kind !== 'player');
+  const bare = still.filter((b) => b.kind !== 'silver' && b.kind !== 'corpse' && b.kind !== 'gear');
+  return bare.length < still.length && meetsWith(room, door, still, kg) && !meetsWith(room, door, bare, kg);
+}
+
 /** What is wrong with a shut door, in words the plan line can show. */
 export function doorWords(rooms, room, door, slack = 1) {
   const side = { N: 'NORTH', S: 'SOUTH', E: 'EAST', W: 'WEST' }[door.side];

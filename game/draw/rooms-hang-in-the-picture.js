@@ -43,17 +43,17 @@ export function drawRoomShell(picture, world, room, here, time) {
   return matrices;
 }
 
-/** Chains between the eye and the weigher turn glassy, so that nothing hides the fight. */
-function hidesTheFight(picture, x, y, z) {
-  const { eye } = picture.camera;
-  const [px, py, pz] = picture.watched;
+/** Chains between the eye and the weigher, or the boss, turn glassy, so that nothing hides the fight. */
+const hidesTheFight = (picture, x, y, z) => Math.min(...picture.watched.map((spot) => inTheWay(picture.camera.eye, spot, x, y, z)));
+
+function inTheWay(eye, [px, py, pz], x, y, z) {
   const dx = px - eye[0];
   const dy = py - eye[1];
   const dz = pz - eye[2];
   const t = ((x - eye[0]) * dx + (y - eye[1]) * dy + (z - eye[2]) * dz) / (dx * dx + dy * dy + dz * dz);
   if (t > 1 || t < 0) return 0;
   const off = Math.hypot(x - eye[0] - dx * t, y - eye[1] - dy * t, z - eye[2] - dz * t);
-  return -0.8 * Math.max(0, Math.min(1, (3.4 - off) / 1.6));
+  return -0.8 * Math.max(0, Math.min(1, (3.4 - off) / 1.4));
 }
 
 /** Chains of a room that hangs nearer to the eye would cross the whole picture, so they stay glass above the floor. */

@@ -72,7 +72,7 @@ export class Picture {
     this.marks.clear();
     this.floor = here.floor;
     this.hereZ = here.oz;
-    this.watched = [here.ox + world.weigher.x, floorLevel(here.floor) + 1, here.oz + world.weigher.z];
+    this.watched = [world.weigher, ...here.bodies.filter((b) => b.boss)].map((b) => [here.ox + b.x, floorLevel(here.floor) + 1, here.oz + b.z]);
     const lights = this.standRooms(world, here, dt, time, look);
     this.camera.aim(this.width / this.height, time);
     const { right, up } = this.camera.axes();
