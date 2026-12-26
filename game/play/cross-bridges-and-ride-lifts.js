@@ -1,5 +1,5 @@
 /** Moves the weigher from room to room: over a bridge that meets its sill, or down on a scale that carries enough weight. */
-import { doorOpen, farDoor } from '../rules/doors-open-at-one-tilt.js';
+import { doorOpen, farDoor, vaultCost } from '../rules/doors-open-at-one-tilt.js';
 import { FLOORS } from '../rules/floors-hang-by-fewer-chains.js';
 import { statsFrom } from '../rules/gear-changes-the-fight.js';
 import { leanTogether } from '../rooms/hang-the-dungeon.js';
@@ -59,7 +59,11 @@ export function doorAhead(room, p, input) {
 export function tryDoors(world, room, p, input) {
   if (p.fall || p.hp <= 0) return false;
   const d = doorAhead(room, p, input);
-  if (!d || !doorOpen(world.rooms, room, d, p.stats.slack)) return false;
+  if (!d || d.barred) return false;
+  if (!doorOpen(world.rooms, room, d, p.stats.slack)) {
+    if (!(p.dashing > 0)) return false;
+    vault(world, room, d, p);
+  }
   const next = world.rooms[d.to];
   const far = farDoor(world.rooms, d);
   d.crossed = true;
@@ -67,6 +71,13 @@ export function tryDoors(world, room, p, input) {
   room.events.push({ t: 'cross', from: room.key, to: next.key, side: d.side });
   enterRoom(world, next, far.x - far.nx * 1.1, far.z - far.nz * 1.1);
   return true;
+}
+
+/** Over the bars of a shut door: it hurts, but nobody is ever locked in. */
+function vault(world, room, d, p) {
+  const cost = vaultCost(world.rooms, room, d, p.stats.slack);
+  p.hp = Math.max(1, p.hp - cost);
+  room.events.push({ t: 'vault', n: cost });
 }
 
 /** Everything resting on the sinking scale, weigher included, in kilograms. */

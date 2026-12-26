@@ -121,6 +121,7 @@ export class Sounds {
       case 'chest': this.brass(350, 0.5, 0.14, side); this.thud(40, side, 0.3); break;
       case 'strike': if (this.every('strike', 0.05)) this.thud(30 + (e.r ?? 1) * 30, side, 0.5); break;
       case 'poor': case 'lightlift': this.tone('square', 150, 120, 0.13, 0.12, side); this.tone('square', 120, 96, 0.16, 0.12, side, 0.13); break;
+      case 'vault': this.brass(290, 0.5, 0.2); this.thud(60, 0, 0.5); break;
       case 'cross': for (let k = 0; k < 3; k++) this.thud(9, k % 2 ? 0.2 : -0.2, 0.2); break;
       case 'lift': this.brass(98, 2.4, 0.3); this.hiss('lowpass', 420, 90, 1.6, 0.3); break;
       case 'leapt': this.thud(160, 0, 0.8); break;

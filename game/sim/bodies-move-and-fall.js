@@ -1,5 +1,4 @@
 /** Moves everything on the floor one step: walking, sliding, flying through the air, and going over the edge. */
-import { steepness } from '../rules/every-coin-tips-the-room.js';
 import { gripOn, slide } from '../rules/loot-slides-on-the-floor.js';
 import { cellAt, floorAt, isFloor, panAt, pushOutOfWalls, setCell } from './floor-cells.js';
 import { pansMeet } from './room-sways-on-its-chains.js';
@@ -99,8 +98,7 @@ function stands(room, b, dt) {
       b.vz += room.windZ * push * dt;
     }
   }
-  const uphill = steepness(pan) > 0 ? -(b.wx * pan.tx + b.wz * pan.tz) / (steepness(pan) * (Math.hypot(b.wx, b.wz) || 1)) : 0;
-  const pace = 1 - uphill * steepness(pan) * 0.012;
+  const pace = paceOnSlope(b, pan);
   walk(room, b, b.wx * pace * dt, b.wz * pace * dt);
   b.x += b.vx * dt;
   b.z += b.vz * dt;
@@ -108,6 +106,17 @@ function stands(room, b, dt) {
   crossBeam(room, b);
   if (cell === '%' && b.kg > 60 && b.kind !== 'corpse') crack(room, b, dt);
   if (!(b.dashing > 0) && !isFloor(cellAt(room, b.x, b.z))) startFall(room, b);
+}
+
+/** Uphill is slower, downhill quicker. A step too small to see is no step: it would divide by nothing. */
+function paceOnSlope(b, pan) {
+  const speed = Math.hypot(b.wx, b.wz);
+  if (speed < 1e-4) {
+    b.wx = 0;
+    b.wz = 0;
+    return 1;
+  }
+  return 1 + ((b.wx * pan.tx + b.wz * pan.tz) / speed) * 0.012;
 }
 
 /** Feet stop at an edge by themselves; only a slide, a blow or a leap takes anyone over it. */
@@ -145,6 +154,9 @@ function crack(room, b, dt) {
   setCell(room, b.x, b.z, ' ');
 }
 
+/** Monsters keep a little room around them, so that a crowd reads as so many heads. */
+const ELBOWS = 1.3;
+
 /** Bodies push each other apart by weight, pile up on the low side, and hurt whoever they run into at speed. */
 export function pushApart(room) {
   const list = room.bodies.filter((b) => !b.fall && b.y < 0.5 && !b.gone && b.kind !== 'silver' && b.kind !== 'tonic' && b.kind !== 'gear' && !b.held);
@@ -154,7 +166,7 @@ export function pushApart(room) {
       const b = list[j];
       const dx = b.x - a.x;
       const dz = b.z - a.z;
-      const reach = (a.r + b.r) * 0.92;
+      const reach = (a.r + b.r) * (a.kind === 'foe' && b.kind === 'foe' ? ELBOWS : 0.92);
       if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
       const gap = Math.hypot(dx, dz) || 0.01;
       if (gap >= reach || a.flies !== b.flies) continue;

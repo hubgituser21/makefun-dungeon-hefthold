@@ -4,8 +4,8 @@ import { COUNTS } from './count-what-hangs-here.js';
 import { drawMobile, whatHasBeenDone } from './the-dungeon-as-a-hanging-mobile.js';
 
 const KEYS = [
-  ['WASD', 'walk'], ['MOUSE', 'aim'], ['CLICK', 'swing the steelyard'], ['WHEEL', 'slide the bob: tip is long and quick, root is slow and heavy'],
-  ['RIGHT CLICK', 'throw the chosen weight'], ['1 - 6', 'choose a weight'], ['SPACE', 'dash'], ['SHIFT', 'brace on a slope'], ['E', 'take, lift, open, sink'], ['TAB', 'the hanging map'],
+  ['WASD', 'walk'], ['MOUSE', 'aim'], ['CLICK', 'swing'], ['WHEEL', 'slide the bob: tip is long and quick, root is slow and heavy'],
+  ['RIGHT CLICK', 'throw a weight'], ['1 - 6', 'choose a weight'], ['SPACE', 'dash, or vault a shut door'], ['SHIFT', 'brace on a slope'], ['E', 'take, lift, open, sink'], ['TAB', 'the hanging map'],
 ];
 
 const wide = (n, one, many = `${one}S`) => `${n} ${n === 1 ? one : many}`;

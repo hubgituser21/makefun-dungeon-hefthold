@@ -40,14 +40,14 @@ function cover(parts, q) {
   const room = putWeigher(world, 'f2b', -4.2, 0, { pack, silver: 34, hp: 76, slot: 1, stop: 3 });
   const p = world.weigher;
   layOut(room, p, [
-    ['anvil', 7, 2.3], ['anvil', 6.1, 1.6], ['chest', 7.1, 1.2], ['silver', 6.6, 2.7, 18], ['silver', 5.6, 2.6, 16], ['silver', 6.2, 2.1, 14], ['silver', 5.2, 1.9, 12], ['silver', 7.2, 1.9, 18],
-    ['tonic', 6.8, 0.7], ['bellbob', 5.2, 1],
+    ['anvil', 7, 2.2], ['anvil', 6.1, 1.5], ['chest', 7.1, 1.1], ['silver', 6.6, 2.6, 18], ['silver', 5.6, 2.5, 16], ['silver', 6.1, 2, 14], ['silver', 5.2, 1.8, 12], ['silver', 7.2, 1.8, 18],
+    ['bellbob', 5.1, 0.9],
     ['snitch', -2.2, 0.7], ['page', -2, -0.7], ['crabclerk', 0.4, 1.7],
-    ['kegboar', 1.4, -1.6, 2], ['page', 3, 0.3, 2], ['page', 5.6, -2, 2], ['linkrat', 5.2, -0.6, 2], ['kegboar', 8.2, 0.1, 6], ['page', 8.3, -1.2, 5],
+    ['kegboar', 1.6, -1.6, 2], ['page', 3, 0.2, 2], ['page', 5.6, -2, 2], ['linkrat', 5, -0.7, 2], ['kegboar', 8.2, 0.1, 6], ['page', 8.3, -1.2, 5],
   ]);
   const aim = { ax: -1.9, az: 0 };
-  frameOf(parts.picture.camera, room, { x: Number(q.get('x') ?? 1), y: 0, z: Number(q.get('z') ?? 1.3), far: Number(q.get('far') ?? 23.5), pitch: Number(q.get('pitch') ?? 0.66), yaw: Number(q.get('yaw') ?? 0.16) });
-  film(parts, world, Number(q.get('at') ?? 28), (k) => ({ ...aim, swing: k > 4, brace: true, stop: 3, slot: 1 }), { hour: Number(q.get('hour') ?? 0) || undefined });
+  frameOf(parts.picture.camera, room, { x: Number(q.get('x') ?? 0.6), y: 0, z: Number(q.get('z') ?? 1.5), far: Number(q.get('far') ?? 22.5), pitch: Number(q.get('pitch') ?? 0.66), yaw: Number(q.get('yaw') ?? 0.16) });
+  film(parts, world, Number(q.get('at') ?? 31), (k) => ({ ...aim, swing: k > 4, brace: true, stop: 3, slot: 1 }), { hour: Number(q.get('hour') ?? 0) || undefined });
   const words = new ThinkingAhead().now(room, 5.5, 1.5);
   parts.hud.root.classList.add('cover');
   return { world, line: { words, mood: 'plan' }, headline: 'EVERY COIN TIPS THE ROOM.', look: { hour: Number(q.get('hour') ?? 0) || undefined } };
@@ -87,7 +87,7 @@ function bailiff(parts, q) {
   Object.assign(boss, { x: 4.6, z: 0.2, hp: boss.maxHp * 0.62 });
   world.weigher.x = -4.2;
   settleRoom(room);
-  frameOf(parts.picture.camera, room, { x: Number(q.get('x') ?? 0), y: Number(q.get('y') ?? 1.7), z: Number(q.get('z') ?? 0), far: Number(q.get('far') ?? 23), pitch: Number(q.get('pitch') ?? 0.3), yaw: Number(q.get('yaw') ?? 0) });
+  frameOf(parts.picture.camera, room, { x: Number(q.get('x') ?? 0), y: Number(q.get('y') ?? 2.1), z: Number(q.get('z') ?? 0), far: Number(q.get('far') ?? 23.5), pitch: Number(q.get('pitch') ?? 0.33), yaw: Number(q.get('yaw') ?? 0) });
   film(parts, world, Number(q.get('at') ?? 60), (k) => ({ ax: 4, az: 0.2, brace: true, swing: k > 20 }), { top: 9 });
   parts.banners.hear([{ t: 'enter', key: room.key, floor: 3, first: true, waiting: 0 }], world);
   parts.banners.step = () => {};
@@ -97,7 +97,7 @@ function bailiff(parts, q) {
 
 /** 4: the whole hanging map, halfway down. */
 function atlas(parts, q) {
-  return { world: journeyForTheMap(Number(q.get('seed') ?? 80), Number(q.get('floor') ?? 6)), atlas: true };
+  return { world: journeyForTheMap(Number(q.get('seed') ?? 14), Number(q.get('floor') ?? 6)), atlas: true };
 }
 
 const PICTURES = { 1: cover, 2: waiting, 3: bailiff, 4: atlas };

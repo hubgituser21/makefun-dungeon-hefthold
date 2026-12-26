@@ -91,7 +91,7 @@ function paintWedge(picture, room, matrices, p) {
     fan(picture, at, p.x, p.z, wedge.reach, from, from + s.side * wedge.half * 2 * Math.min(1, t * 2), 0.5, [...REACH, 0.34], [...REACH, 0.8]);
   } else {
     const left = Math.max(0, Math.min(1, 1.25 - (t - 0.5) * 2.5));
-    fan(picture, at, p.x, p.z, wedge.reach, a - wedge.half, a + wedge.half, 0.5, [0, 0.36, 0.34, 0.8 * left], [RIM[0], RIM[1], RIM[2], RIM[3] * left]);
+    fan(picture, at, p.x, p.z, wedge.reach, a - wedge.half, a + wedge.half, 0.5, [0, 0.3, 0.29, 0.86 * left], [RIM[0], RIM[1], RIM[2], RIM[3] * left]);
     for (const side of [-wedge.half, wedge.half]) strip(picture, at, p.x + Math.cos(a + side) * 0.5, p.z + Math.sin(a + side) * 0.5, p.x + Math.cos(a + side) * wedge.reach, p.z + Math.sin(a + side) * wedge.reach, 0.05, [RIM[0], RIM[1], RIM[2], RIM[3] * left]);
   }
 }

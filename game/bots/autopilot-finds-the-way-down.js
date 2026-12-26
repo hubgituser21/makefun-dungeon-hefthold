@@ -30,7 +30,7 @@ export function think(world, bot) {
   const foes = foesIn(room).filter((m) => m.y < 1);
   if (foes.length > 0) {
     fight(room, p, foes, bot, input);
-    if (bot.inRoom > 100) leap(room, p, input, bot);
+    if (bot.inRoom > 100 && room.floor < FLOORS.length) leap(room, p, input, bot);
     return input;
   }
   if (!gather(room, p, bot, input)) travel(world, room, p, bot, input);
@@ -94,8 +94,9 @@ function travel(world, room, p, bot, input) {
     input.mx = door.nx * 0.8 + (door.x - p.x) * Math.abs(door.nz) * 2;
     input.mz = door.nz * 0.8 + (door.z - p.z) * Math.abs(door.nx) * 2;
     bot.stuck += 1 / 60;
+    if (bot.inRoom > 40 && p.dashIn <= 0 && !door.barred) input.dash = true;
   }
-  if (bot.inRoom > 75) leap(room, p, input, bot);
+  if (bot.inRoom > 75 && room.floor < FLOORS.length) leap(room, p, input, bot);
   return undefined;
 }
 

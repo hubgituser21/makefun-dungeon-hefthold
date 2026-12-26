@@ -2,6 +2,7 @@
  * DOORS OPEN AT ONE TILT.
  * A bridge hangs still while the rooms at its two ends lean. A door opens only while its sill meets the bridge,
  * so silver or a corpse left behind as ballast holds a way home open, and taking it shuts that way again.
+ * Whoever will not weigh the room can vault the bars with a dash, and pays in vigor for every bit of the gap.
  */
 import { beamLift, heightAt, tiltFromWeights } from './every-coin-tips-the-room.js';
 
@@ -48,6 +49,16 @@ export function doorOpen(rooms, room, door, slack = 1) {
   return Math.abs(far.bridge - heightWith(beyond, beyond.bodies, kg, far.x, far.z, far.pan)) <= SILL_SLACK * (slack + 0.35);
 }
 
+/** The vigor it costs to vault a shut door: more for a wider gap, on either side of the bridge. */
+export function vaultCost(rooms, room, door, slack = 1) {
+  const far = farDoor(rooms, door);
+  const beyond = rooms[door.to];
+  const kg = room.bodies.find((b) => b.kind === 'player')?.load ?? USUAL_KG;
+  const over = (gap) => Math.max(0, Math.abs(gap) - SILL_SLACK * slack);
+  const there = far && beyond.seen ? over(far.bridge - heightWith(beyond, beyond.bodies, kg, far.x, far.z, far.pan)) : 0;
+  return Math.min(30, Math.round(6 + 10 * (over(sillGap(room, door)) + there)));
+}
+
 /** Whether the sill would meet its bridge if a weigher stood on it, with these things on the floor. */
 const meetsWith = (room, door, things, kg) => Math.abs(door.bridge - heightWith(room, things, kg, door.x, door.z, door.pan)) <= SILL_SLACK;
 
@@ -66,10 +77,11 @@ export function doorWords(rooms, room, door, slack = 1) {
   const side = { N: 'NORTH', S: 'SOUTH', E: 'EAST', W: 'WEST' }[door.side];
   if (door.barred) return `${side} DOOR IS BARRED WHILE THE BOSS STANDS`;
   const gap = sillGap(room, door);
+  const vault = `DASH: -${vaultCost(rooms, room, door, slack)} VIGOR`;
   if (!sillMeets(room, door, slack)) {
-    return `${side} DOOR HANGS ${Math.abs(gap).toFixed(1)} M TOO ${gap > 0 ? 'LOW: WEIGH DOWN THE FAR SIDE' : 'HIGH: WEIGH DOWN THIS SIDE'}`;
+    return `${side} DOOR HANGS ${Math.abs(gap).toFixed(1)} M ${gap > 0 ? 'LOW. WEIGH DOWN THE FAR SIDE' : 'HIGH. WEIGH DOWN THIS SIDE'}, OR ${vault}`;
   }
-  if (!doorOpen(rooms, room, door, slack)) return `${side} DOOR: THE ROOM BEYOND LOST ITS BALLAST`;
+  if (!doorOpen(rooms, room, door, slack)) return `${side} DOOR: THE ROOM BEYOND LOST ITS BALLAST. ${vault}`;
   return `${side} DOOR MEETS ITS BRIDGE`;
 }
 

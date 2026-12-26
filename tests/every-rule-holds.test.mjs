@@ -145,12 +145,43 @@ test('every room can always be left: a leap over an edge never kills', () => {
   }
 });
 
+test('a shut door can be vaulted with a dash, for a price that never kills', () => {
+  const world = beginDescent(3);
+  const room = world.rooms[world.here];
+  room.bodies = room.bodies.filter((b) => b.kind === 'player');
+  const p = world.weigher;
+  const door = room.doors[0];
+  Object.assign(p, { x: door.x - door.nx * 0.6, z: door.z - door.nz * 0.6, silver: 200 });
+  wait(world, 240);
+  assert.equal(doorOpen(world.rooms, room, door), false);
+  p.hp = 3;
+  const events = wait(world, 30, { mx: door.nx, mz: door.nz, dash: true });
+  assert.ok(events.some((e) => e.t === 'vault' && e.n >= 6));
+  assert.equal(world.here, door.to);
+  assert.ok(p.hp >= 1);
+});
+
 test('all forty pieces of gear change something', () => {
   const p = { pack: [], silver: 5, moreVigor: 0 };
   const bare = JSON.stringify({ ...statsFrom(p), carried: 0, kg: 0, speed: 0 });
   for (const id of GEAR_IDS) {
     const worn = JSON.stringify({ ...statsFrom({ ...p, pack: [id] }), carried: 0, kg: 0, speed: 0 });
     assert.notEqual(worn, bare, `${id} does nothing but weigh`);
+  }
+});
+
+test('standing still for five minutes breaks nothing', () => {
+  for (const key of ['f1a', 'f2e', 'f8a']) {
+    const world = beginDescent(4);
+    const room = world.rooms[key];
+    enterRoom(world, room, 0, 0);
+    room.bodies = room.bodies.filter((b) => b.kind !== 'foe' || b.type === 'snitch');
+    wait(world, 60, { mx: 0.6, mz: 0.3 });
+    for (let k = 0; k < 60 * 300; k++) {
+      world.weigher.hp = 100;
+      stepWorld(world, { ...IDLE });
+    }
+    for (const b of world.rooms[world.here].bodies) assert.ok(Number.isFinite(b.x + b.z + b.y + b.vx + b.vz), `${key} ${b.kind}`);
   }
 });
 

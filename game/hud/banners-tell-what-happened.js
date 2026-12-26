@@ -18,6 +18,7 @@ export function bannerFor(e, world) {
     case 'snap': return { big: 'CHAIN CUT', small: e.left ? `${CHAINS[e.left] ?? `${e.left} CHAINS`} LEFT. THE ROOM LEANS ON THEM` : 'NOTHING HOLDS THIS ROOM', rank: 4 };
     case 'roomfell': return { big: 'THE ROOM FELL', small: `IT IS PART OF FLOOR ${e.floor} NOW`, rank: 6 };
     case 'leapt': return { big: `FLOOR ${e.floor}`, small: e.n ? `THE LEAP COST ${e.n} VIGOR` : 'THE CLOAK CARRIED YOU', rank: 2 };
+    case 'vault': return { big: 'VAULTED', small: `THE BARS COST ${e.n} VIGOR`, rank: 2 };
     case 'windlass': return { big: 'WOUND BACK UP', small: 'THE WINDLASS HOLDS ONCE A FLOOR', rank: 3 };
     case 'cleared': return e.boss ? { big: 'THE BARS SINK', small: 'THE WAY DOWN IS OPEN', rank: 5 } : null;
     default: return null;
