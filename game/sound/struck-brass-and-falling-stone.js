@@ -124,6 +124,7 @@ export class Sounds {
       case 'vault': this.brass(290, 0.5, 0.2); this.thud(60, 0, 0.5); break;
       case 'cross': for (let k = 0; k < 3; k++) this.thud(9, k % 2 ? 0.2 : -0.2, 0.2); break;
       case 'lift': this.brass(98, 2.4, 0.3); this.hiss('lowpass', 420, 90, 1.6, 0.3); break;
+      case 'climbs': for (let k = 0; k < 4; k++) this.thud(26 + k * 9, side, 0.3); this.brass(73, 1.8, 0.3, side, 0.2); break;
       case 'leapt': this.thud(160, 0, 0.8); break;
       case 'roomfell': this.thud(900, 0, 0.9); this.hiss('lowpass', 500, 50, 2.2, 0.8); break;
       case 'cleared': [294, 370, 440].forEach((f, k) => this.brass(f, 1.1, 0.12, 0, k * 0.1)); break;

@@ -3,6 +3,7 @@
  * The autopilot only decides; every step, blow, dash and throw goes through the keyboard and the mouse like a person's.
  */
 import { CARD, openEdge } from '../tools/drive-edge.mjs';
+import { heat, HOT } from './on-the-graphics-card/open-the-card.mjs';
 
 const [port = '8080', seconds = '60', seed = '1', folder = '', room = ''] = process.argv.slice(2);
 const page = await openEdge({ width: 1280, height: 800 });
@@ -45,21 +46,44 @@ try {
   let shots = 0;
   let n = 0;
   const rooms = [];
-  while (Date.now() - begun < seconds * 1000) {
+  const warm = { degrees: 0, most: 0, watts: 0, looks: 0 };
+  let looked = 0;
+  let entered = 0;
+  const since = () => (Date.now() - begun) / 1000;
+  const picture = async (name) => folder && page.look(`${folder}/${String(++shots).padStart(3, '0')}-${name}.jpg`, 80);
+  while (since() < seconds) {
     const d = await page.ask(DECIDE);
     n++;
+    if (since() - looked > 5) {
+      looked = since();
+      const now = await heat();
+      Object.assign(warm, { degrees: Math.max(warm.degrees, now.degrees), most: Math.max(warm.most, now.watts), watts: warm.watts + now.watts, looks: warm.looks + 1 });
+      if (now.degrees > HOT + 5) { rooms.push(`TOO WARM ${now.degrees}`); break; }
+    }
     if (d.here !== last) {
-      rooms.push(`${d.here}@${((Date.now() - begun) / 1000).toFixed(0)}s hp${d.hp}`);
+      rooms.push(`${d.here}@${since().toFixed(0)}s hp${d.hp}`);
       last = d.here;
+      entered = since();
+    }
+    if (entered && since() - entered > 1.6) {
+      entered = 0;
+      await picture(d.here);
     }
     if (d.mode === 'dead') {
-      rooms.push('DIED');
+      rooms.push(`DIED@${since().toFixed(0)}s`);
+      await page.rest(1200);
+      await picture('died');
       for (const code of [...held]) await hold(code, false);
       await tap('Enter');
       await page.rest(300);
       continue;
     }
-    if (d.mode === 'won') { rooms.push('WON'); break; }
+    if (d.mode === 'won') {
+      rooms.push(`WON@${since().toFixed(0)}s`);
+      await page.rest(2500);
+      await picture('won');
+      break;
+    }
     await page.mouse('mouseMoved', d.x, d.y, mouse ? { button: 'left', buttons: 1 } : {});
     await hold('KeyD', d.across > 0.38);
     await hold('KeyA', d.across < -0.38);
@@ -78,11 +102,10 @@ try {
       await page.mouse('mousePressed', d.x, d.y, { button: 'right', clickCount: 1 });
       await page.mouse('mouseReleased', d.x, d.y, { button: 'right', clickCount: 1 });
     }
-    if (folder && Date.now() - begun > (shots + 1) * 4000 && shots < 40) await page.look(`${folder}/live${String(++shots).padStart(2, '0')}.jpg`, 80);
   }
   const d = await page.ask(DECIDE);
   console.log(rooms.join('  '));
-  console.log({ floor: d.floor, hp: d.hp, tipped: d.tipped, killed: d.killed, secrets: d.secrets, fps: (d.frames / ((Date.now() - begun) / 1000)).toFixed(1), slowFrames: d.slow.length, worst: d.slow.sort((a, b) => b[1] - a[1]).slice(0, 5), decisions: n });
+  console.log({ floor: d.floor, hp: d.hp, tipped: d.tipped, killed: d.killed, secrets: d.secrets, fps: (d.frames / ((Date.now() - begun) / 1000)).toFixed(1), slowFrames: d.slow.length, worst: d.slow.sort((a, b) => b[1] - a[1]).slice(0, 5), decisions: n, card: `${(warm.watts / warm.looks).toFixed(0)} W on average, ${warm.most.toFixed(0)} at most, ${warm.degrees} degrees at most` });
   if (page.troubles.length) console.log('TROUBLE', page.troubles.slice(0, 6).join('\n').slice(0, 2500));
 } finally {
   await page.close();

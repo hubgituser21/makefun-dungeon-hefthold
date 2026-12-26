@@ -108,12 +108,37 @@ fn ram(hitter: i32, struck: i32, closing: f32) {
   else if (kind == K_barrel) { b[struck].hp -= harm; }
 }
 
+// A boss that went over comes back up its own chain, a quarter of its vigor poorer.
+fn haulsItselfBack(i: i32) -> bool {
+  if (b[i].boss == 0 || b[i].kind != K_foe) { return false; }
+  let cost = near(b[i].maxHp * 0.25);
+  if (b[i].hp <= cost) { return false; }
+  let spot = nearestFloor(b[i].x * 0.4, b[i].z * 0.4);
+  b[i].x = spot.x;
+  b[i].z = spot.y;
+  b[i].hp -= cost;
+  b[i].y = 7.0;
+  b[i].vx = 0.0;
+  b[i].vy = -1.0;
+  b[i].vz = 0.0;
+  b[i].wx = 0.0;
+  b[i].wz = 0.0;
+  b[i].fall = 0;
+  b[i].sliding = 0.0;
+  b[i].stun = 0.0;
+  b[i].cool = 1.1;
+  b[i].hasGoal = 0;
+  b[i].awake = 1;
+  b[i].pan = select(0, 1, R.npan > 1 && spot.x > 0.0);
+  return true;
+}
+
 fn falls(i: i32) {
   b[i].vy -= 24.0 * DT;
   b[i].y += b[i].vy * DT;
   b[i].x += b[i].vx * DT;
   b[i].z += b[i].vz * DT;
-  if (b[i].y < -9.0 && b[i].gone == 0) {
+  if (b[i].y < -9.0 && b[i].gone == 0 && !haulsItselfBack(i)) {
     b[i].gone = 1;
     if (i == pi) { R.weigherFell = 1; } else { b[i].fell = 1; }
   }

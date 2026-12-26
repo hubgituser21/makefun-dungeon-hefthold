@@ -1,4 +1,5 @@
 /** Moves everything on the floor one step: walking, sliding, flying through the air, and going over the edge. */
+import { haulsItselfBack } from '../bosses/bosses-haul-themselves-back.js';
 import { gripOn, slide } from '../rules/loot-slides-on-the-floor.js';
 import { cellAt, floorAt, isFloor, panAt, pushOutOfWalls, setCell } from './floor-cells.js';
 import { pansMeet } from './room-sways-on-its-chains.js';
@@ -24,7 +25,7 @@ function falls(room, b, dt) {
   b.x += b.vx * dt;
   b.z += b.vz * dt;
   b.spin += dt * 4;
-  if (b.y < GONE_BELOW && !b.gone) {
+  if (b.y < GONE_BELOW && !b.gone && !haulsItselfBack(room, b)) {
     b.gone = true;
     if (b.kind !== 'player') room.fell.push(b);
     else room.weigherFell = true;

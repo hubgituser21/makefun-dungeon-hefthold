@@ -18,7 +18,7 @@ fn betweenRooms(@builtin(global_invocation_id) g: vec3u) {
     let wound = has(HAS_windlass) && W.windlassUsed == 0;
     if (!wound) {
       W.hurtHow = select(2, 3, last);
-      W.tmp.hp = max(select(1.0, 0.0, last), W.tmp.hp - near(select(14.0, 24.0, last) * S.fallHarm));
+      W.tmp.hp = max(select(1.0, 0.0, last), W.tmp.hp - near(select(14.0, 12.0, last) * S.fallHarm));
     }
     if (wound || last) {
       if (wound) { W.windlassUsed = 1; }
@@ -109,23 +109,6 @@ fn layWeigher() {
   b[n] = W.tmp;
   pi = n;
   W.pi = n;
-}
-
-fn nearestFloor(x: f32, z: f32) -> vec2f {
-  var best = vec2f(0.0);
-  var bestGap = 1e9;
-  for (var k = 0; k < R.w * R.d; k++) {
-    if (!isFloor(R.cell[k])) { continue; }
-    let cx = f32(k % R.w) + 0.5 - f32(R.w) * 0.5;
-    let cz = f32(k / R.w) + 0.5 - f32(R.d) * 0.5;
-    let gap = len(cx - x, cz - z);
-    if (gap < bestGap) {
-      bestGap = gap;
-      best = vec2f(cx, cz);
-    }
-  }
-  if (bestGap < 0.75) { return vec2f(x, z); }
-  return best;
 }
 
 // The room of a floor (counted from nothing) that lies under a point, or the nearest.

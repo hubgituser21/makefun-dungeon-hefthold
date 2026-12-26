@@ -10,6 +10,7 @@ import { enterRoom } from './cross-bridges-and-ride-lifts.js';
 
 const LAST = FLOORS.length;
 const LEAP_HARM = 14;
+const LAST_HARM = 12;
 
 const roomsOn = (world, floor) => world.floors[floor - 1].keys.map((k) => world.rooms[k]);
 
@@ -62,7 +63,7 @@ export function landWeigher(world, room) {
     room.events.push({ t: 'windlass', x: p.x, z: p.z });
     return;
   }
-  const harm = Math.round((room.floor === LAST ? 24 : LEAP_HARM) * p.stats.fallHarm);
+  const harm = Math.round((room.floor === LAST ? LAST_HARM : LEAP_HARM) * p.stats.fallHarm);
   p.hp = Math.max(room.floor === LAST ? 0 : 1, p.hp - harm);
   if (room.floor === LAST) {
     Object.assign(p, back, { y: 0, vx: 0, vy: 0, vz: 0, fall: false, gone: false, safe: 1.2 });

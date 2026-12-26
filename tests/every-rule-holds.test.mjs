@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { beginDescent } from '../game/play/begin-a-descent.js';
 import { stepWorld } from '../game/play/step-the-whole-dungeon.js';
 import { enterRoom } from '../game/play/cross-bridges-and-ride-lifts.js';
+import { moveBodies } from '../game/sim/bodies-move-and-fall.js';
+import { floorAt } from '../game/sim/floor-cells.js';
 import { landWhatFell } from '../game/play/things-and-rooms-fall-through.js';
 import { EXPERT, makeBot, think } from '../game/bots/autopilot-finds-the-way-down.js';
 import { beginPlan, LOOKS_AHEAD, planWords, playPlanAhead } from '../game/rules/plan-shows-who-slides-off.js';
@@ -186,6 +188,28 @@ test('a barrel that rolls into a monster at speed hurts it', () => {
   const before = foe.hp;
   wait(world, 30);
   assert.ok(foe.hp < before);
+});
+
+test('a boss tipped over hauls itself back for a quarter of its vigor, until it has too little left', () => {
+  for (const key of ['f3c', 'f6d', 'f9d', 'f12e']) {
+    const world = beginDescent(1);
+    const room = world.rooms[key];
+    enterRoom(world, room, 0, 0);
+    const boss = room.bodies.find((b) => b.boss);
+    let drops = 0;
+    while (room.bodies.includes(boss) && drops < 9) {
+      const before = boss.hp;
+      Object.assign(boss, { fall: true, x: 30, z: 0, y: -8.9, vy: -9 });
+      room.fell = [];
+      moveBodies(room, 1 / 60);
+      drops++;
+      if (boss.gone) break;
+      assert.equal(boss.hp, before - Math.round(boss.maxHp * 0.25), key);
+      assert.ok(floorAt(room, boss.x, boss.z), key);
+    }
+    assert.equal(drops, 4, key);
+    assert.deepEqual(room.fell, [boss]);
+  }
 });
 
 test('all forty pieces of gear change something', () => {

@@ -74,7 +74,7 @@ export class Descent {
     if (mode === 'play') this.pages.show('');
   }
 
-  /** Back to how this floor was when the weigher first came down to it. */
+  /** Back to how this floor was when the weigher first came down to it, but rested. */
   climbBack() {
     this.world = structuredClone(this.saved);
     this.hurry = 1;
@@ -170,7 +170,7 @@ export class Descent {
     this.savedFloor = world.floor;
     this.saved = structuredClone(world);
     this.saved.weigher = this.saved.rooms[world.here].bodies.find((b) => b.kind === 'player');
-    this.saved.weigher.hp = Math.max(this.saved.weigher.hp, 60);
+    this.saved.weigher.hp = this.saved.weigher.stats.vigor;
     if (!this.room) remember(this.saved);
     this.picture.forget(world);
   }

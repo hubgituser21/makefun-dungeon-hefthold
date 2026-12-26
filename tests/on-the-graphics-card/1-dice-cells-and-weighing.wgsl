@@ -210,3 +210,20 @@ fn insideWarning(m: i32, x: f32, z: f32, r: f32) -> bool {
 
 const REACHES = array<f32, 5>(3.7, 3.2, 2.8, 2.45, 2.2);
 fn reachOf(at: i32) -> f32 { return max(1.5, REACHES[at] + S.reach); }
+
+fn nearestFloor(x: f32, z: f32) -> vec2f {
+  var best = vec2f(0.0);
+  var bestGap = 1e9;
+  for (var k = 0; k < R.w * R.d; k++) {
+    if (!isFloor(R.cell[k])) { continue; }
+    let cx = f32(k % R.w) + 0.5 - f32(R.w) * 0.5;
+    let cz = f32(k / R.w) + 0.5 - f32(R.d) * 0.5;
+    let gap = len(cx - x, cz - z);
+    if (gap < bestGap) {
+      bestGap = gap;
+      best = vec2f(cx, cz);
+    }
+  }
+  if (bestGap < 0.75) { return vec2f(x, z); }
+  return best;
+}
