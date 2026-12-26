@@ -41,7 +41,7 @@ export function nearestFloor(room, x, z) {
   return bestGap < 0.75 ? { x, z } : best;
 }
 
-/** Lands one fallen thing in the room below: hurts it, crushes what it hits, and counts it as waiting. */
+/** Lands one fallen thing in the room below, hurt and counted as waiting. Answers whom it came down on, and how hard. */
 export function landBelow(room, thing, wx, wz, doubled = false) {
   const spot = nearestFloor(room, wx - room.ox, wz - room.oz);
   Object.assign(thing, spot, { y: 0, vx: 0, vy: 0, vz: 0, wx: 0, wz: 0, fall: false, gone: false, fromAbove: true, tele: null });
@@ -51,9 +51,7 @@ export function landBelow(room, thing, wx, wz, doubled = false) {
   if (thing.kg > 0) {
     for (const under of room.bodies) {
       if (under.kind !== 'foe' || Math.hypot(under.x - spot.x, under.z - spot.z) > under.r + thing.r + 0.4) continue;
-      const harm = Math.min(60, 6 + thing.kg * 0.35);
-      under.hp -= harm;
-      crushed.push({ id: under.id, harm });
+      crushed.push({ under, harm: Math.min(60, 6 + thing.kg * 0.35) });
     }
   }
   if (thing.kind === 'foe') {

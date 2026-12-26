@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { beginDescent } from '../game/play/begin-a-descent.js';
 import { stepWorld } from '../game/play/step-the-whole-dungeon.js';
 import { enterRoom } from '../game/play/cross-bridges-and-ride-lifts.js';
+import { landWhatFell } from '../game/play/things-and-rooms-fall-through.js';
 import { EXPERT, makeBot, think } from '../game/bots/autopilot-finds-the-way-down.js';
 import { beginPlan, LOOKS_AHEAD, planWords, playPlanAhead } from '../game/rules/plan-shows-who-slides-off.js';
 import { heightAt, steepness, tiltFromWeights } from '../game/rules/every-coin-tips-the-room.js';
@@ -159,6 +160,32 @@ test('a shut door can be vaulted with a dash, for a price that never kills', () 
   assert.ok(events.some((e) => e.t === 'vault' && e.n >= 6));
   assert.equal(world.here, door.to);
   assert.ok(p.hp >= 1);
+});
+
+test('a weight that comes down on a monster a floor below can kill it, and the dead stay dead', () => {
+  const world = beginDescent(1);
+  const above = world.rooms[world.here];
+  const below = world.rooms.f2a;
+  const foe = below.bodies.find((b) => b.kind === 'foe');
+  foe.hp = 10;
+  above.fell = [{ id: 'x:1', kind: 'anvil', type: 'anvil', kg: 40, r: 0.42, grip: 14, x: below.ox + foe.x - above.ox, z: below.oz + foe.z - above.oz }];
+  const killed = world.killed;
+  landWhatFell(world, above);
+  assert.equal(foe.kind, 'corpse');
+  assert.equal(world.killed, killed + 1);
+  assert.equal(below.events.length, 0);
+});
+
+test('a barrel that rolls into a monster at speed hurts it', () => {
+  const world = beginDescent(1);
+  const room = world.rooms.f1b;
+  enterRoom(world, room, -4, 3);
+  const foe = room.bodies.find((b) => b.kind === 'foe');
+  Object.assign(foe, { x: 1, z: 0, stun: 5 });
+  room.bodies = [world.weigher, foe, { id: 'b:1', kind: 'barrel', type: 'oil', kg: 45, r: 0.42, grip: 8, hp: 14, pan: 0, x: -0.6, z: 0, y: 0, vx: 11, vy: 0, vz: 0, wx: 0, wz: 0 }];
+  const before = foe.hp;
+  wait(world, 30);
+  assert.ok(foe.hp < before);
 });
 
 test('all forty pieces of gear change something', () => {

@@ -2,6 +2,7 @@
 import { placeForFallenRoom, snagOnTheWayDown } from '../rules/cut-chains-stay-cut.js';
 import { landBelow, nearestFloor, roomUnder } from '../rules/what-falls-waits-below.js';
 import { FLOORS } from '../rules/floors-hang-by-fewer-chains.js';
+import { hurtMonster } from '../sim/harm-and-death.js';
 import { joinRooms } from '../rooms/bridges-and-shelves.js';
 import { ROOM_PITCH } from '../rooms/hang-a-room.js';
 import { settleRoom } from '../sim/room-sways-on-its-chains.js';
@@ -11,6 +12,16 @@ const LAST = FLOORS.length;
 const LEAP_HARM = 14;
 
 const roomsOn = (world, floor) => world.floors[floor - 1].keys.map((k) => world.rooms[k]);
+
+/** What a falling weight does to those it lands on. It happens a floor away, so nobody sees the numbers rise. */
+function crush(world, room, crushed) {
+  const told = room.events.length;
+  for (const { under, harm } of crushed) {
+    hurtMonster(room, under, harm, { heavy: true });
+    if (under.kind === 'corpse') world.killed++;
+  }
+  room.events.length = told;
+}
 
 export function landWhatFell(world, room) {
   const p = world.weigher;
@@ -27,6 +38,7 @@ export function landWhatFell(world, room) {
     const wz = room.oz + b.z;
     const under = roomUnder(roomsOn(world, room.floor + 1), wx, wz);
     const crushed = landBelow(under, b, wx, wz, p.stats.plumb);
+    crush(world, under, crushed);
     if (foe) {
       under.cleared = false;
       under.hadFoes = true;

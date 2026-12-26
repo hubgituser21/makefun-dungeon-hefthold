@@ -97,7 +97,7 @@ function bailiff(parts, q) {
 
 /** 4: the whole hanging map, halfway down. */
 function atlas(parts, q) {
-  return { world: journeyForTheMap(Number(q.get('seed') ?? 14), Number(q.get('floor') ?? 6)), atlas: true };
+  return { world: journeyForTheMap(Number(q.get('seed') ?? 27), Number(q.get('floor') ?? 5)), atlas: true };
 }
 
 const PICTURES = { 1: cover, 2: waiting, 3: bailiff, 4: atlas };

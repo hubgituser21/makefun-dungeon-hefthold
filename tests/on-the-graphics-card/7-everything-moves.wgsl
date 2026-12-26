@@ -73,7 +73,7 @@ fn pushApart() {
       if (abs(dx) > reach || abs(dz) > reach) { continue; }
       var gap = len(dx, dz);
       if (gap == 0.0) { gap = 0.01; }
-      if (gap >= reach || b[i].flies != b[j].flies) { continue; }
+      if (gap >= reach || (b[i].flies == 1) != (b[j].flies == 1)) { continue; }
       if ((i == pi || j == pi) && P.dashing > 0.0) { continue; }
       let nx = dx / gap;
       let nz = dz / gap;

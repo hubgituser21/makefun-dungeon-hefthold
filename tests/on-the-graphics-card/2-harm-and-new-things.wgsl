@@ -77,7 +77,7 @@ fn emptyTheDead() {
       spill(b[i].x, b[i].z, kg);
     }
     if (roll() < select(0.14, 1.0, boss)) { _ = push(K_tonic, 0, b[i].x, b[i].z, 1.0, 0.25, 8.0); }
-    if (S.leech > 0.0) { heal(S.leech); }
+    if (S.leech > 0.0 && h == W.here) { heal(S.leech); }
   }
 }
 

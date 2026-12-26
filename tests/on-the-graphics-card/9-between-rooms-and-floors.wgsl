@@ -192,7 +192,7 @@ fn landBelow(x: f32, z: f32, foe: bool) {
   if (kg > 0.0) {
     for (var i = 0; i < R.nb; i++) {
       if (b[i].kind != K_foe || len(b[i].x - spot.x, b[i].z - spot.y) > b[i].r + W.tmp.r + 0.4) { continue; }
-      b[i].hp -= min(60.0, 6.0 + kg * 0.35);
+      hurtMonster(i, min(60.0, 6.0 + kg * 0.35), false, false);
     }
   }
   if (foe) {
@@ -209,6 +209,7 @@ fn landBelow(x: f32, z: f32, foe: bool) {
     R.nb = n + 1;
   }
   R.waiting += 1;
+  emptyTheDead();
 }
 
 fn searchShelves() {

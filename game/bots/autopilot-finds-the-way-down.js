@@ -82,7 +82,8 @@ function gather(room, p, bot, input) {
 
 /** Heads for the lift room, or the boss of the last floor, one door at a time. */
 function travel(world, room, p, bot, input) {
-  const unseen = bot.roams && bot.inRoom < 45 ? doorToward(world, room, (r) => !r.seen) : null;
+  if (bot.inRoom > 45) bot.sawEnoughOf = room.floor;
+  const unseen = bot.roams && bot.sawEnoughOf !== room.floor ? doorToward(world, room, (r) => !r.seen) : null;
   if (room.hasLift && !unseen) return rideLift(room, p, bot, input);
   const door = unseen ?? doorToward(world, room);
   if (!door) return leap(room, p, input, bot);

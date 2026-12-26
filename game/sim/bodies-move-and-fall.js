@@ -169,7 +169,7 @@ export function pushApart(room) {
       const reach = (a.r + b.r) * (a.kind === 'foe' && b.kind === 'foe' ? ELBOWS : 0.92);
       if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
       const gap = Math.hypot(dx, dz) || 0.01;
-      if (gap >= reach || a.flies !== b.flies) continue;
+      if (gap >= reach || Boolean(a.flies) !== Boolean(b.flies)) continue;
       if ((a.kind === 'player' && a.dashing > 0) || (b.kind === 'player' && b.dashing > 0)) continue;
       const nx = dx / gap;
       const nz = dz / gap;
