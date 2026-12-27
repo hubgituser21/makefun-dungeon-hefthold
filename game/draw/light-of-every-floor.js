@@ -1,10 +1,10 @@
-/** The light of every floor: teal day on the Toll Steps, violet dusk under the bailiff's beam, furnace glow, blue rain, red night. */
+/** The light of every floor: teal day on the Toll Steps, lamplight over a deep teal dark in the Linen Halls, violet dusk under the bailiff's beam, furnace glow, blue rain, red night. */
 import { lightOf } from '../models/colours.js';
 import { unit } from './matrices.js';
 
 const HOURS = [
   { from: [-0.52, 0.72, 0.36], sun: [0.92, 0.75, 0.5], sky: [0.17, 0.24, 0.24], torch: 3.6, mist: '#4aa799' },
-  { from: [-0.78, 0.39, 0.21], sun: [0.88, 0.43, 0.22], sky: [0.1, 0.17, 0.18], torch: 5.6, mist: '#2e897f' },
+  { from: [-0.78, 0.39, 0.21], sun: [0.34, 0.3, 0.3], sky: [0.09, 0.16, 0.19], torch: 8, mist: '#14524f', high: '#2c8078', low: '#04191f' },
   { from: [-0.76, 0.42, 0.22], sun: [1.0, 0.4, 0.36], sky: [0.17, 0.13, 0.3], torch: 4.4, mist: '#7a5ca6', high: '#dd8684', low: '#281850' },
   { from: [-0.5, 0.66, 0.4], sun: [0.62, 0.6, 0.6], sky: [0.2, 0.15, 0.14], torch: 3.6, mist: '#74321a', high: '#321514', low: '#cc5a1a' },
   { from: [-0.6, 0.56, 0.4], sun: [0.58, 0.54, 0.54], sky: [0.18, 0.13, 0.13], torch: 4, mist: '#6b2c16', high: '#2b1211', low: '#c64f16' },

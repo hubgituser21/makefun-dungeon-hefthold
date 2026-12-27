@@ -44,11 +44,11 @@ function cover(parts, q) {
     ['anvil', 7, 2.2], ['anvil', 6.1, 1.5], ['chest', 7.1, 1.1], ['silver', 6.6, 2.6, 18], ['silver', 5.6, 2.5, 16], ['silver', 6.1, 2, 14], ['silver', 5.2, 1.8, 12], ['silver', 7.2, 1.8, 18],
     ['bellbob', 5.1, 0.9],
     ['snitch', -2.2, 0.7], ['page', -2, -0.7], ['crabclerk', 0.4, 1.7],
-    ['kegboar', 1.6, -1.6, 2], ['page', 3, 0.2, 2], ['page', 5.6, -2, 2], ['linkrat', 5, -0.7, 2], ['kegboar', 8.2, 0.1, 6], ['page', 8.3, -1.2, 5],
+    ['kegboar', 1.6, -1.6, 2], ['page', 3, 0.2, 2], ['page', 5.6, -2, 2], ['linkrat', 5, -0.7, 2], ['kegboar', 7.6, 0.1, 6], ['page', 7.7, -1.2, 5],
   ]);
   const aim = { ax: -1.9, az: 0 };
-  frameOf(parts.picture.camera, room, { x: Number(q.get('x') ?? 0.6), y: 0, z: Number(q.get('z') ?? 1.5), far: Number(q.get('far') ?? 22.5), pitch: Number(q.get('pitch') ?? 0.66), yaw: Number(q.get('yaw') ?? 0.16) });
-  film(parts, world, Number(q.get('at') ?? 31), (k) => ({ ...aim, swing: k > 4, brace: true, stop: 3, slot: 1 }), { hour: Number(q.get('hour') ?? 0) || undefined });
+  frameOf(parts.picture.camera, room, { x: Number(q.get('x') ?? 2.1), y: Number(q.get('y') ?? 0), z: Number(q.get('z') ?? 0.85), far: Number(q.get('far') ?? 21.5), pitch: Number(q.get('pitch') ?? 0.56), yaw: Number(q.get('yaw') ?? 0.2) });
+  film(parts, world, Number(q.get('at') ?? 34), (k) => ({ ...aim, swing: k > 4, brace: true, stop: 3, slot: 1 }), { hour: Number(q.get('hour') ?? 0) || undefined });
   const words = new ThinkingAhead().now(room, 5.5, 1.5);
   parts.hud.root.classList.add('cover');
   return { world, line: { words, mood: 'plan' }, headline: 'EVERY COIN TIPS THE ROOM.', look: { hour: Number(q.get('hour') ?? 0) || undefined } };
