@@ -9,7 +9,9 @@ import { FURNITURE } from '../models/loot-and-furniture.js';
 import { RIGGING } from '../models/chains-bridges-and-lamps.js';
 import { WEIGHER } from '../models/the-weigher.js';
 import { lightOf } from '../models/colours.js';
+import { Abyss } from './abyss-of-every-floor.js';
 import { Camera, FAR, NEAR } from './camera-over-the-room.js';
+import { Cracks } from './cracks-where-things-landed.js';
 import { paintFloor } from './floor-shows-what-will-hit.js';
 import { bindTexture, dropTarget, openGl, program, smoothTarget, target } from './gl-canvas.js';
 import { Finish } from './ink-bloom-and-grade.js';
@@ -20,14 +22,13 @@ import { drawLamps, drawRoomShell } from './rooms-hang-in-the-picture.js';
 import { Shadows } from './shadows-from-sun-and-torches.js';
 import { Sparks } from './sparks-and-dust.js';
 import { FRAGMENT, MAX_TORCHES, VERTEX } from './stone-in-torchlight-shader.js';
-import { Abyss } from './teal-abyss-backdrop.js';
 import { drawThings } from './things-stand-in-the-picture.js';
 import { floorLevel, onFloor } from './where-things-stand.js';
 
 export class Picture {
   constructor(canvas) {
     const gl = openGl(canvas);
-    Object.assign(this, { canvas, gl, meshes: new Meshes(gl), shadows: new Shadows(gl), abyss: new Abyss(gl), finish: new Finish(gl), marks: new Marks(gl), sparks: new Sparks(), camera: new Camera() });
+    Object.assign(this, { canvas, gl, meshes: new Meshes(gl), shadows: new Shadows(gl), abyss: new Abyss(gl), finish: new Finish(gl), marks: new Marks(gl), sparks: new Sparks(), cracks: new Cracks(), camera: new Camera() });
     this.stone = program(gl, VERTEX, FRAGMENT, ATTRIBUTES);
     this.creatures = { ...CREAM_HALLS, ...TALLOW_WORKS, ...RAIN_CISTERNS, ...ROOTLESS_DEEP, ...FOUR_BOSSES };
     for (const set of [RIGGING, WEIGHER, FURNITURE]) for (const [name, shapes] of Object.entries(set)) this.meshes.add(name, shapes);
@@ -104,6 +105,7 @@ export class Picture {
           this.here = { room, matrices };
           for (const l of lamps) lights.push({ ...l, reach: 15, power: this.light.torch * l.strength });
           this.fires(room, matrices, time, more);
+          this.cracks.draw(this, room, matrices);
           paintFloor(this, room, matrices, world.weigher, look.aim, time);
         } else if (f === here.floor || depth > 1) for (const l of lamps) more.push({ ...l, reach: 10, power: 4, far: Math.hypot(room.ox - here.ox, room.oz - here.oz) });
       }
@@ -142,7 +144,7 @@ export class Picture {
     gl.depthMask(true);
     gl.clearDepth(1);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    this.abyss.draw(this.light.mist, time, camera.at[0] * 0.02, -camera.at[2] * 0.02 + camera.at[1] * 0.03, this.width / this.height);
+    this.abyss.draw(this.light, time, camera.at[0] * 0.02, -camera.at[2] * 0.02 + camera.at[1] * 0.03, this.width / this.height);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.useProgram(stone.p);

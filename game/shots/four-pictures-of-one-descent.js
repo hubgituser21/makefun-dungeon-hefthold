@@ -53,14 +53,14 @@ function cover(parts, q) {
   return { world, line: { words, mood: 'plan' }, headline: 'EVERY COIN TIPS THE ROOM.', look: { hour: Number(q.get('hour') ?? 0) || undefined } };
 }
 
-/** 2: down a floor, among everything that was tipped off the one above. */
+/** 2: down a floor, among everything that was tipped off the one above, each thing on the stone it broke. */
 function waiting(parts, q) {
   const world = beginDescent(11);
   const above = putWeigher(world, 'f3b', 1, 0, { pack: ['anvilhead', 'kitecloak', 'chainmail'], silver: 40, hp: 62, slot: 0, stop: 3 });
   const below = world.rooms.f4a;
   layOut(below, world.weigher, [['silver', -3.4, 1.8, 5], ['silver', 4.2, -2.2, 4], ['barrel', -5.6, -2.6]]);
   below.bodies.shift();
-  const falling = [['page', -2.6, 0.9], ['kegboar', 3.3, -0.4], ['crabclerk', -2.4, -1.8], ['page', 2.7, 1.9], ['snitch', 0.2, 2.4], ['kegboar', 0.5, -2.5], ['anvil', 5, 1.6]];
+  const falling = [['page', -3.4, 0.7], ['kegboar', 3.6, 0.2], ['crabclerk', -3.2, -2], ['page', 2.6, 2.1], ['snitch', -0.9, 2.3], ['kegboar', 1.6, -2.6], ['anvil', 5.4, 2.2]];
   layOut(above, world.weigher, falling);
   for (const b of above.bodies) if (b !== world.weigher) Object.assign(b, { ax: -b.x, az: -b.z });
   above.fell = above.bodies.filter((b) => b !== world.weigher);
@@ -71,8 +71,8 @@ function waiting(parts, q) {
   const told = above.events.concat(below.events);
   above.events = [];
   below.events = [];
-  frameOf(parts.picture.camera, below, { x: 0.4, y: Number(q.get('y') ?? 1.5), z: -0.6, far: Number(q.get('far') ?? 16), pitch: Number(q.get('pitch') ?? 0.6), yaw: Number(q.get('yaw') ?? 0.2) });
-  film(parts, world, Number(q.get('at') ?? 26), (k) => ({ ax: 3, az: -0.4, swing: k > 8, brace: true, stop: 3 }));
+  frameOf(parts.picture.camera, below, { x: Number(q.get('x') ?? 0.4), y: Number(q.get('y') ?? 1.5), z: Number(q.get('z') ?? -0.6), far: Number(q.get('far') ?? 16), pitch: Number(q.get('pitch') ?? 0.6), yaw: Number(q.get('yaw') ?? 0.2) });
+  film(parts, world, Number(q.get('at') ?? 15), (k) => ({ ax: 3, az: -0.4, swing: k > 8, brace: true, stop: 3 }));
   parts.banners.hear(told, world);
   parts.banners.step = () => {};
   parts.hud.root.classList.add('shout');

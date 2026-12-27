@@ -1,13 +1,13 @@
-/** Cuts a room out of stone: tiles, runners of red cloth, walls and low parapets, and the rock keel hanging under it. */
+/** Cuts a room out of stone: tiles, runners of cloth, walls and low parapets, and the rock keel hanging under it. */
 import { shape } from '../draw/mesh-from-shapes.js';
-import { LANDS } from '../rules/floors-hang-by-fewer-chains.js';
 import { mix, speck } from './colours.js';
+import { dressOf } from './stone-and-cloth-of-every-floor.js';
 
 const STONE = { grain: 0.85, gloss: 0.12 };
 
-/** One mesh for one pan, in coordinates around the pan's middle. */
+/** One mesh for one pan, in coordinates around the pan's middle. A room that falls keeps the stone and cloth of the floor it was built on. */
 export function roomShapes(room, pan) {
-  const land = LANDS[room.land - 1];
+  const land = dressOf(Number.parseInt(room.key.slice(1), 10));
   const mine = (i) => room.pans.length === 1 || (i >= room.w / 2 ? 1 : 0) === pan.i;
   const at = (i, j) => (i < 0 || j < 0 || i >= room.w || j >= room.d || !mine(i) ? ' ' : room.rows[j][i]);
   const edge = edgeDistance(room, at);
@@ -82,7 +82,7 @@ function onRunner(room, i, j) {
   return (along && j === middleRow(room)) || (down && i === middleColumn(room));
 }
 
-/** The red runner that leads from door to door. */
+/** The runner that leads from door to door. */
 function runner(s, room, i, j, x, z, land) {
   const along = j === middleRow(room);
   s.paint(land.cloth, { soft: 1, gloss: 0.05, grain: 0.25 });
@@ -147,7 +147,7 @@ function pillar(s, x, z, land) {
 /** Rock hanging under the floor, deeper toward the middle. */
 function keel(s, x, z, distance, luck, land) {
   const deep = 0.55 + distance * 0.72 + luck * (0.6 + distance * 0.35);
-  s.paint(mix(mix(land.stone, '#8a6f55', 0.42), '#4d7468', Math.min(0.55, distance * 0.13 + luck * 0.16)), { grain: 1, gloss: 0.05 });
+  s.paint(mix(mix(land.stone, '#8a6f55', 0.42), land.keel, Math.min(0.55, distance * 0.13 + luck * 0.16)), { grain: 1, gloss: 0.05 });
   s.put(x, -0.38 - deep / 2, z, (q) => q.block(1.06 - luck * 0.16, deep, 1.06 - luck * 0.2, 0.13), 0, (luck - 0.5) * 0.34, 0);
 }
 
@@ -162,7 +162,7 @@ function rim(s, at, i, j, x, z, land) {
   }
 }
 
-/** Long red cloths hung from the south edge, so that every room carries its colour from below as well. */
+/** Long cloths hung from the south edge, so that every room carries its colour from below as well. */
 function drapes(s, room, at, pan, land) {
   for (let i = 1; i < room.w - 1; i++) {
     if ((i + room.floor) % 4 !== 1) continue;

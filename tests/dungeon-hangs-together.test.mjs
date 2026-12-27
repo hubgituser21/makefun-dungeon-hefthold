@@ -8,6 +8,9 @@ import { GEAR_IDS } from '../game/rules/gear-changes-the-fight.js';
 import { BOSSES, MONSTERS } from '../game/rules/monsters-answer-the-tilt.js';
 import { BRAINS } from '../game/monsters/each-monster-takes-its-turn.js';
 import { floorAt } from '../game/sim/floor-cells.js';
+import { hourOf } from '../game/draw/light-of-every-floor.js';
+import { lightOf } from '../game/models/colours.js';
+import { dressOf } from '../game/models/stone-and-cloth-of-every-floor.js';
 
 test('the counts on the title line are the counts in the code', () => {
   assert.equal(FLOOR_MAPS.length, 12);
@@ -72,3 +75,16 @@ function openEdges(room) {
   }
   return n;
 }
+
+test('on every floor the stone and the cloth stand out from the abyss behind them', () => {
+  const bright = ([r, g, b]) => 0.3 * r + 0.59 * g + 0.11 * b;
+  const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  for (let floor = 1; floor <= 12; floor++) {
+    const { mist, low } = hourOf(floor);
+    const dress = dressOf(floor);
+    for (const behind of [mist, low]) {
+      assert.ok(bright(lightOf(dress.stone)) > bright(behind) * 2, `floor ${floor}: stone on mist`);
+      assert.ok(apart(lightOf(dress.cloth), behind) > 0.12, `floor ${floor}: cloth on mist`);
+    }
+  }
+});
