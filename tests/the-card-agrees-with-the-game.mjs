@@ -3,7 +3,7 @@
  * the game and the card each make one step, and every number is compared. Rooms, gear and rare events are all visited.
  * node tests/the-card-agrees-with-the-game.mjs [rooms to visit]
  */
-import { GEAR_IDS } from '../game/rules/gear-changes-the-fight.js';
+import { GEAR_IDS } from '../game/rules/40-pieces-of-gear-change-the-fight.js';
 import { beginDescent } from '../game/play/begin-a-descent.js';
 import { openTheCard } from './on-the-graphics-card/open-the-card.mjs';
 

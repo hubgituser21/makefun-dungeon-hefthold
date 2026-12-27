@@ -1,5 +1,5 @@
 /** Everything the weigher carries can be thrown down as ballast, and anything loose can be picked up again. */
-import { GEAR, PACK_SLOTS } from '../rules/gear-changes-the-fight.js';
+import { GEAR, PACK_SLOTS } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { heal, thingAt } from './harm-and-death.js';
 
 const THROW_REACH = 6.5;

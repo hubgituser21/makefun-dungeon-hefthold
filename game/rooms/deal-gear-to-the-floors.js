@@ -1,5 +1,5 @@
 /** Deals the forty pieces of gear over the dungeon, light and plain ones early, strange ones late, none twice until all are out. */
-import { GEAR, GEAR_IDS } from '../rules/gear-changes-the-fight.js';
+import { GEAR, GEAR_IDS } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { diceFrom, seedOf } from '../sim/seeded-dice.js';
 
 /** Which tiers a floor may hand out. */

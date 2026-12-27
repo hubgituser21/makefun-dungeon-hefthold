@@ -1,6 +1,7 @@
 /** The four screenshots: ?shot=1 to ?shot=4. Each lays out a room, then lets the game itself run up to the moment shown. */
 import { landWeigher, landWhatFell } from '../play/things-and-rooms-fall-through.js';
 import { beginDescent } from '../play/begin-a-descent.js';
+import { wordsBeforeYou } from '../play/what-stands-before-you.js';
 import { ThinkingAhead } from '../play/the-plan-thinks-between-frames.js';
 import { drawWounds } from '../feel/wounds-show-over-heads.js';
 import { stepWorld } from '../play/step-the-whole-dungeon.js';
@@ -58,7 +59,7 @@ function waiting(parts, q) {
   const world = beginDescent(11);
   const above = putWeigher(world, 'f3b', 1, 0, { pack: ['anvilhead', 'kitecloak', 'chainmail'], silver: 40, hp: 62, slot: 0, stop: 3 });
   const below = world.rooms.f4a;
-  layOut(below, world.weigher, [['silver', -3.4, 1.8, 5], ['silver', 4.2, -2.2, 4], ['barrel', -5.6, -2.6]]);
+  layOut(below, world.weigher, [['silver', -3.4, 1.8, 5], ['silver', 4.2, -2.2, 4], ['barrel', -5.6, -2.6], [q.get('gear') ?? 'glassbob', Number(q.get('gx') ?? 0.5), Number(q.get('gz') ?? 1.2)]]);
   below.bodies.shift();
   const falling = [['page', -3.4, 0.7], ['kegboar', 3.6, 0.2], ['crabclerk', -3.2, -2], ['page', 2.6, 2.1], ['snitch', -0.9, 2.3], ['kegboar', 1.6, -2.6], ['anvil', 5.4, 2.2]];
   layOut(above, world.weigher, falling);
@@ -76,23 +77,22 @@ function waiting(parts, q) {
   parts.banners.hear(told, world);
   parts.banners.step = () => {};
   parts.hud.root.classList.add('shout');
-  return { world, line: { words: '', mood: 'plan' } };
+  return { world, line: wordsBeforeYou(world, below, world.weigher, '', false) };
 }
 
-/** 3: the bailiff on one pan, the weigher on the other, one beam between them. */
+/** 3: the bailiff on one pan, the weigher on the other, one beam between them, and what the next throw will do to both. */
 function bailiff(parts, q) {
   const world = beginDescent(11);
-  const room = putWeigher(world, 'f3c', -4.2, 0.6, { pack: ['spikedboots', 'longbeam'], silver: 12, hp: 58, slot: 0, stop: 4 });
+  const room = putWeigher(world, 'f3c', -4.2, 0.6, { pack: ['anvilhead', 'thirdhand', 'spikedboots'], silver: 40, hp: 58, slot: 1, stop: 4 });
   const boss = room.bodies.find((b) => b.boss);
   Object.assign(boss, { x: 4.6, z: 0.2, hp: boss.maxHp * 0.62 });
   world.weigher.x = -4.2;
   settleRoom(room);
-  frameOf(parts.picture.camera, room, { x: Number(q.get('x') ?? 0), y: Number(q.get('y') ?? 2.1), z: Number(q.get('z') ?? 0), far: Number(q.get('far') ?? 23.5), pitch: Number(q.get('pitch') ?? 0.33), yaw: Number(q.get('yaw') ?? 0) });
+  frameOf(parts.picture.camera, room, { x: Number(q.get('x') ?? 0), y: Number(q.get('y') ?? 1.7), z: Number(q.get('z') ?? 0), far: Number(q.get('far') ?? 26.5), pitch: Number(q.get('pitch') ?? 0.31), yaw: Number(q.get('yaw') ?? 0) });
   film(parts, world, Number(q.get('at') ?? 60), (k) => ({ ax: 4, az: 0.2, brace: true, swing: k > 20 }), { top: 9 });
-  parts.banners.hear([{ t: 'enter', key: room.key, floor: 3, first: true, waiting: 0 }], world);
-  parts.banners.step = () => {};
-  parts.hud.root.classList.add('shout', 'under');
-  return { world, line: { words: '', mood: 'plan' }, look: { top: 9 } };
+  const words = new ThinkingAhead().now(room, boss.x, boss.z);
+  parts.hud.root.classList.add('shout', 'foe');
+  return { world, line: { words, mood: 'plan' }, look: { top: 9 } };
 }
 
 /** 4: the whole hanging map, halfway down. */

@@ -1,7 +1,7 @@
 /** The weigher: walks, dashes, braces on a slope and swings the steelyard with its bob at one of five stops. */
 import { steepness } from '../rules/every-coin-tips-the-room.js';
-import { chainNear, strainChain } from '../rules/cut-chains-stay-cut.js';
-import { statsFrom } from '../rules/gear-changes-the-fight.js';
+import { chainNear, strainChain } from '../rules/cut-chains-stay-cut-for-good.js';
+import { statsFrom } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { blowHarm, inWedge, knockSpeed, LANDS_AT, STOPS, swingTime, wedgeOf } from '../feel/hits-land-where-aimed.js';
 import { floorAt } from './floor-cells.js';
 import { hurtMonster } from './harm-and-death.js';

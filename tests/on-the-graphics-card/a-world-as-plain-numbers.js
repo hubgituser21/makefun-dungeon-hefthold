@@ -2,9 +2,9 @@
  * Lays a whole descent out as plain 32-bit numbers, so that a graphics card can hold hundreds of them.
  * One list of fields makes both the shader's structs and the packing of the game's own worlds: the two cannot drift apart.
  */
-import { BOSSES, MONSTERS, foeOf, hardened } from '../../game/rules/monsters-answer-the-tilt.js';
-import { FLOORS } from '../../game/rules/floors-hang-by-fewer-chains.js';
-import { BARE, GEAR, GEAR_IDS } from '../../game/rules/gear-changes-the-fight.js';
+import { BOSSES, MONSTERS, foeOf, hardened } from '../../game/rules/24-monsters-answer-the-tilt.js';
+import { FLOORS } from '../../game/rules/12-floors-each-on-fewer-chains.js';
+import { BARE, GEAR, GEAR_IDS } from '../../game/rules/40-pieces-of-gear-change-the-fight.js';
 import { gearGrip } from '../../game/sim/weights-thrown-and-picked-up.js';
 import { ROOM_PITCH } from '../../game/rooms/hang-a-room.js';
 import { BRAINS } from '../../game/monsters/each-monster-takes-its-turn.js';

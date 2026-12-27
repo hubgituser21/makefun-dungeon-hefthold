@@ -1,5 +1,5 @@
 /** The pages around the play: the title, the controls when paused, the end of a descent, and the full hanging map. */
-import { FLOORS } from '../rules/floors-hang-by-fewer-chains.js';
+import { FLOORS } from '../rules/12-floors-each-on-fewer-chains.js';
 import { COUNTS } from './count-what-hangs-here.js';
 import { drawMobile, whatHasBeenDone } from './the-dungeon-as-a-hanging-mobile.js';
 
@@ -60,7 +60,7 @@ export class Pages {
     const from = Math.max(1, to - 3);
     drawMobile(pen, world, { from, to, box: { x: w * 0.03, y: h * 0.02, w: w * 0.94, h: h * 0.96 }, time });
     const done = whatHasBeenDone(world);
-    const facts = [[`${done.seen}/${done.all}`, 'ROOMS SEEN'], [done.tipped, 'TIPPED OFF'], [done.cut, done.cut === 1 ? 'CHAIN CUT' : 'CHAINS CUT'], [done.fallen, done.fallen === 1 ? 'ROOM FELL' : 'ROOMS FELL'], [done.held, done.held === 1 ? 'DOOR HELD BY BALLAST' : 'DOORS HELD BY BALLAST']];
+    const facts = [[`${done.seen}/${done.all}`, 'ROOMS SEEN'], [`${world.secretsFound}/${COUNTS.secrets}`, 'SECRETS FOUND'], [done.tipped, 'TIPPED OFF'], [done.cut, done.cut === 1 ? 'CHAIN CUT FOR GOOD' : 'CHAINS CUT FOR GOOD'], [done.held, done.held === 1 ? 'DOOR HELD BY BALLAST' : 'DOORS HELD BY BALLAST']];
     const line = facts.map(([n, words]) => `<div><b>${n}</b><span>${words}</span></div>`).join('');
     const legend = this.box.querySelector('.legend');
     if (legend.dataset.line !== line) {

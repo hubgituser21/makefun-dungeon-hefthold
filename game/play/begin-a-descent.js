@@ -1,5 +1,5 @@
 /** Makes the weigher and sets them down on the first floor of a freshly hung dungeon. */
-import { BARE } from '../rules/gear-changes-the-fight.js';
+import { BARE } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { hangDungeon } from '../rooms/hang-the-dungeon.js';
 import { enterRoom } from './cross-bridges-and-ride-lifts.js';
 

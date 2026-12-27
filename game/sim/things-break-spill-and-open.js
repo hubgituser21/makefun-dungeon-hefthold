@@ -1,6 +1,6 @@
 /** Barrels burst, braziers tip their coals, crates and chests give up what they hold. */
 import { steepness } from '../rules/every-coin-tips-the-room.js';
-import { GEAR } from '../rules/gear-changes-the-fight.js';
+import { GEAR } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { spill, thingAt } from './harm-and-death.js';
 import { pour } from './oil-fire-and-water-run-downhill.js';
 import { roll } from './seeded-dice.js';

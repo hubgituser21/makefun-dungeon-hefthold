@@ -1,5 +1,5 @@
 /** Large words for the few moments that deserve them: what waited below, a secret, a chain gone, a room fallen. */
-import { FLOORS } from '../rules/floors-hang-by-fewer-chains.js';
+import { FLOORS } from '../rules/12-floors-each-on-fewer-chains.js';
 import { COUNTS } from './count-what-hangs-here.js';
 
 const CHAINS = ['NO CHAIN', 'ONE CHAIN', 'TWO CHAINS', 'THREE CHAINS'];

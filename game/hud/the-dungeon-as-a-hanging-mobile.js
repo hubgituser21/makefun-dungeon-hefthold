@@ -1,8 +1,8 @@
 /** The dungeon drawn as what it is, a hanging mobile: a bar for each floor, rooms under it, each leaning as it leans now. */
 import { heldByBallast, wayBackOpen } from '../rules/doors-open-at-one-tilt.js';
-import { chainsLeft } from '../rules/cut-chains-stay-cut.js';
+import { chainsLeft } from '../rules/cut-chains-stay-cut-for-good.js';
 import { steepness } from '../rules/every-coin-tips-the-room.js';
-import { FLOORS, LANDS } from '../rules/floors-hang-by-fewer-chains.js';
+import { FLOORS, LANDS } from '../rules/12-floors-each-on-fewer-chains.js';
 
 const INK = '#2b1712';
 const RED = '#d8402a';

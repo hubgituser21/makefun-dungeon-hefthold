@@ -3,7 +3,7 @@
  * and strikes a chain each time it is badly hurt, so the drum hangs steeper as the fight goes on.
  */
 import { lane, warn } from '../feel/attacks-draw-on-the-floor.js';
-import { chainNear, chainsLeft, strainChain } from '../rules/cut-chains-stay-cut.js';
+import { chainNear, chainsLeft, strainChain } from '../rules/cut-chains-stay-cut-for-good.js';
 import { steepness } from '../rules/every-coin-tips-the-room.js';
 import { floorAt } from '../sim/floor-cells.js';
 import { lob } from '../sim/shots-fly-over-the-floor.js';

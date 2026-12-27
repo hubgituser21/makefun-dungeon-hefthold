@@ -1,5 +1,5 @@
 /** Monsters that go for what the room hangs by. */
-import { chainNear, strainChain } from '../rules/cut-chains-stay-cut.js';
+import { chainNear, strainChain } from '../rules/cut-chains-stay-cut-for-good.js';
 import { closeIn, faceTo, gapTo, standStill, stepToward } from './how-monsters-step-and-wind-up.js';
 
 /** LINK RAT: runs to the nearest chain and gnaws until it parts or somebody comes close. */

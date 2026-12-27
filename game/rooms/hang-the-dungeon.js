@@ -1,6 +1,6 @@
 /** Hangs all twelve floors at once, so that whatever falls already has a floor below to land on. */
-import { SECRETS_PER_FLOOR } from '../rules/a-reason-to-open-the-next-door.js';
-import { FLOORS } from '../rules/floors-hang-by-fewer-chains.js';
+import { SECRETS_PER_FLOOR } from '../rules/36-secrets-worth-the-next-door.js';
+import { FLOORS } from '../rules/12-floors-each-on-fewer-chains.js';
 import { diceFrom, seedOf } from '../sim/seeded-dice.js';
 import { settleRoom } from '../sim/room-sways-on-its-chains.js';
 import { hangShelf, joinRooms } from './bridges-and-shelves.js';

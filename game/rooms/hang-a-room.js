@@ -1,6 +1,6 @@
 /** Hangs one room from its map: slab, pans, chains, pools, and everything standing on it. The result is plain data. */
-import { CHAIN_HP } from '../rules/cut-chains-stay-cut.js';
-import { FLOORS, missingChains } from '../rules/floors-hang-by-fewer-chains.js';
+import { CHAIN_HP } from '../rules/cut-chains-stay-cut-for-good.js';
+import { FLOORS, missingChains } from '../rules/12-floors-each-on-fewer-chains.js';
 import { diceFrom, seedOf } from '../sim/seeded-dice.js';
 import { crowdRoom, fillRoom } from './place-things-in-a-room.js';
 

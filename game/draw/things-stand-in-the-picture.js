@@ -1,5 +1,5 @@
 /** Puts everything that stands on a floor into the picture: monsters, the weigher, loot, furniture and things in flight. */
-import { GEAR } from '../rules/gear-changes-the-fight.js';
+import { GEAR } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { drawCreature, poseOf } from './creatures-walk-and-wind-up.js';
 import { multiply, placed } from './matrices.js';
 import { drawWeigher } from './weigher-swings-the-steelyard.js';

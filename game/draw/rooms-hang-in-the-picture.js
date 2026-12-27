@@ -1,6 +1,6 @@
 /** Puts one hanging room into the picture: its slab, chains up into the light, lamps, doors, shelves and the sinking scale. */
 import { hangTorch, swingTorch } from '../rules/torches-swing-with-the-room.js';
-import { LANDS } from '../rules/floors-hang-by-fewer-chains.js';
+import { LANDS } from '../rules/12-floors-each-on-fewer-chains.js';
 import { doorOpen } from '../rules/doors-open-at-one-tilt.js';
 import { roomShapes } from '../models/room-of-hewn-stone.js';
 import { lightOf } from '../models/colours.js';

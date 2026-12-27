@@ -10,11 +10,11 @@ import { landWhatFell } from '../game/play/things-and-rooms-fall-through.js';
 import { EXPERT, makeBot, think } from '../game/bots/autopilot-finds-the-way-down.js';
 import { beginPlan, LOOKS_AHEAD, planWords, playPlanAhead } from '../game/rules/plan-shows-who-slides-off.js';
 import { heightAt, steepness, tiltFromWeights } from '../game/rules/every-coin-tips-the-room.js';
-import { chainsLeft, strainChain } from '../game/rules/cut-chains-stay-cut.js';
+import { chainsLeft, strainChain } from '../game/rules/cut-chains-stay-cut-for-good.js';
 import { doorOpen } from '../game/rules/doors-open-at-one-tilt.js';
-import { GEAR_IDS } from '../game/rules/gear-changes-the-fight.js';
+import { GEAR_IDS } from '../game/rules/40-pieces-of-gear-change-the-fight.js';
 import { IDLE, stepRoom, weigherIn } from '../game/sim/step-one-room.js';
-import { statsFrom } from '../game/rules/gear-changes-the-fight.js';
+import { statsFrom } from '../game/rules/40-pieces-of-gear-change-the-fight.js';
 
 const wait = (world, steps, input = {}) => {
   const out = [];
@@ -56,16 +56,20 @@ test('the plan line is what happens when the throw is made', () => {
     playPlanAhead(plan, LOOKS_AHEAD);
     const input = { ...IDLE, ax: aim.x, az: aim.z, throwIt: true, stop: p.stop, slot: p.slot };
     let peak = 0;
+    let hits = 0;
     const over = [];
     for (let k = 0; k < LOOKS_AHEAD; k++) {
       stepRoom(room, k ? { ...input, throwIt: false } : input);
       peak = Math.max(peak, steepness(room.pans[weigherIn(room)?.pan ?? plan.pan]));
       for (const e of room.events) if (e.t === 'over') over.push(e.id);
+      for (const e of room.events) if (e.t === 'hit') hits += e.n;
       room.events = [];
     }
     assert.equal(peak, plan.peak, `seed ${seed}: tilt`);
+    assert.equal(hits, plan.hits, `seed ${seed}: harm done`);
+    if (plan.lift !== null) assert.equal(room.pans[plan.pan].lift, plan.room.pans[plan.pan].lift, `seed ${seed}: beam`);
     assert.deepEqual(over, plan.over.map((e) => e.id), `seed ${seed}: who went over`);
-    assert.match(planWords(plan), /^DROP .+ \+\d+ KG: TILT \d+°, /);
+    assert.match(planWords(plan), /^DROP .+ \+\d+ KG: (TILT \d+°|YOUR\sSIDE\s(SINKS|RISES)\s\d\.\d\sM), /);
     checked++;
     slid += over.length;
   }

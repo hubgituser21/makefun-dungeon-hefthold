@@ -1,7 +1,7 @@
 /** The whole HUD, six pieces: the headline, vigor, the pack with every weight, the hanging map, the plan, the count. */
 import { steepness } from '../rules/every-coin-tips-the-room.js';
-import { FLOORS } from '../rules/floors-hang-by-fewer-chains.js';
-import { GEAR, PACK_SLOTS } from '../rules/gear-changes-the-fight.js';
+import { FLOORS } from '../rules/12-floors-each-on-fewer-chains.js';
+import { GEAR, PACK_SLOTS } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { STOPS } from '../feel/hits-land-where-aimed.js';
 import { countLine } from './count-what-hangs-here.js';
 import { drawMobile } from './the-dungeon-as-a-hanging-mobile.js';

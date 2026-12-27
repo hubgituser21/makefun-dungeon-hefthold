@@ -1,5 +1,5 @@
 /** One sixtieth of a second of one room, always in the same order. No clock, no screen, no chance outside the room's dice. */
-import { chainsLeft } from '../rules/cut-chains-stay-cut.js';
+import { chainsLeft } from '../rules/cut-chains-stay-cut-for-good.js';
 import { monsterActs } from '../monsters/each-monster-takes-its-turn.js';
 import { moveBodies, pushApart } from './bodies-move-and-fall.js';
 import { heal } from './harm-and-death.js';

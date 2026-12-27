@@ -1,7 +1,7 @@
 /** One step of the whole game: the room the weigher is in moves, then falls, doors, lifts and shelves are settled. */
-import { rewardWords, secretReward, shelfInReach } from '../rules/a-reason-to-open-the-next-door.js';
-import { FLOORS } from '../rules/floors-hang-by-fewer-chains.js';
-import { GEAR } from '../rules/gear-changes-the-fight.js';
+import { rewardWords, secretReward, shelfInReach } from '../rules/36-secrets-worth-the-next-door.js';
+import { FLOORS } from '../rules/12-floors-each-on-fewer-chains.js';
+import { GEAR } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { heal, thingAt } from '../sim/harm-and-death.js';
 import { STEP, stepRoom } from '../sim/step-one-room.js';
 import { gearGrip } from '../sim/weights-thrown-and-picked-up.js';

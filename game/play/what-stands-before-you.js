@@ -1,8 +1,8 @@
 /** The one line under the weigher's nose: the door ahead, the scale underfoot, the thing within reach, or the plan. */
-import { promiseOf } from '../rules/a-reason-to-open-the-next-door.js';
+import { promiseOf } from '../rules/36-secrets-worth-the-next-door.js';
 import { doorOpen, doorWords } from '../rules/doors-open-at-one-tilt.js';
-import { FLOORS } from '../rules/floors-hang-by-fewer-chains.js';
-import { GEAR, PACK_SLOTS } from '../rules/gear-changes-the-fight.js';
+import { FLOORS } from '../rules/12-floors-each-on-fewer-chains.js';
+import { GEAR, PACK_SLOTS } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { nearestUse } from '../sim/weights-thrown-and-picked-up.js';
 import { kgOnLift, nearLift } from './cross-bridges-and-ride-lifts.js';
 

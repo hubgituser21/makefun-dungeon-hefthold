@@ -57,13 +57,14 @@ body { font-family: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif; fo
 .banner b { display: block; font-size: calc(var(--u) * 5.4); line-height: 1; padding: .16em .4em .08em; background: var(--red); color: #fff6df; border: calc(var(--u) * .32) solid var(--dark); white-space: nowrap; }
 .banner span { display: inline-block; margin-top: calc(var(--u) * -.4); font-size: calc(var(--u) * 2.4); padding: .3em .8em .2em; background: var(--paper); border: calc(var(--u) * .28) solid var(--ink); white-space: nowrap; }
 
-#hud.shout > :not(.banner) { display: none; }
-#hud.shout .banner { left: 50%; top: 2.5%; }
-#hud.shout .banner b { display: table; margin: 0 auto; font-size: calc(var(--u) * 8); padding: .1em .35em 0; }
-#hud.shout .banner span { font-size: calc(var(--u) * 5); padding: .2em .6em .1em; margin-top: calc(var(--u) * -.4); }
-#hud.shout.under .banner { top: auto; bottom: 1.5%; }
-#hud.shout.under .banner b { font-size: calc(var(--u) * 6); }
-#hud.shout.under .banner span { font-size: calc(var(--u) * 4); }
+#hud.shout > :not(.banner, .low), #hud.shout .row { display: none; }
+#hud.shout .banner { left: 50%; top: 2%; }
+#hud.shout .banner b { display: table; margin: 0 auto; font-size: calc(var(--u) * 7.4); padding: .1em .35em 0; }
+#hud.shout .banner span { font-size: calc(var(--u) * 4.6); padding: .2em .6em .1em; margin-top: calc(var(--u) * -.4); }
+#hud.shout .low { bottom: 1.6%; }
+#hud.shout .plan { max-width: 60vw; font-size: calc(var(--u) * 4); line-height: 1; padding: .24em .6em .12em; text-wrap: balance; }
+#hud.shout.foe .plan { max-width: 76vw; text-wrap: wrap; }
+#hud.shout.foe .head { display: block; left: 50%; top: auto; bottom: calc(var(--u) * 11.6); min-width: calc(var(--u) * 56); transform: translateX(-50%); font-size: calc(var(--u) * 4.4); line-height: 1; padding: .24em .6em .12em; text-align: center; }
 
 .page { position: absolute; inset: 0; display: none; }
 .page.on { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
@@ -86,5 +87,5 @@ body { font-family: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif; fo
 .page.atlas { flex-direction: row; align-items: stretch; }
 .page.atlas canvas { flex: 1; min-width: 0; height: 100%; background: linear-gradient(#cfe9d6, #6dbcab 60%, #3f9484); }
 .page.atlas .legend { width: 25%; display: flex; flex-direction: column; justify-content: space-evenly; background: var(--ink); color: var(--paper); text-align: left; padding: 0 calc(var(--u) * 1.8); }
-.page.atlas .legend b { display: block; font-size: calc(var(--u) * 8.4); line-height: .95; color: #ffce3a; }
+.page.atlas .legend b { display: block; font-size: calc(var(--u) * 7.8); line-height: .95; color: #ffce3a; }
 .page.atlas .legend span { display: block; font-size: calc(var(--u) * 2.9); line-height: 1.05; }

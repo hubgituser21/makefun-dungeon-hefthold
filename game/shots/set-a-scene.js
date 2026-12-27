@@ -1,6 +1,6 @@
 /** Sets up a real room for a picture: who stands where, what lies where. After that only the game's own steps move things. */
 import { nearestFloor } from '../rules/what-falls-waits-below.js';
-import { GEAR } from '../rules/gear-changes-the-fight.js';
+import { GEAR } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { makeFoe } from '../rooms/place-things-in-a-room.js';
 import { enterRoom } from '../play/cross-bridges-and-ride-lifts.js';
 import { thingAt } from '../sim/harm-and-death.js';

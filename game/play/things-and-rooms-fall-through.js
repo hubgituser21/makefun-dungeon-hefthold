@@ -1,7 +1,7 @@
 /** Carries what fell out of a room to the floor under it: loot, monsters, the weigher, or the room itself. */
-import { placeForFallenRoom, snagOnTheWayDown } from '../rules/cut-chains-stay-cut.js';
+import { placeForFallenRoom, snagOnTheWayDown } from '../rules/cut-chains-stay-cut-for-good.js';
 import { landBelow, nearestFloor, roomUnder } from '../rules/what-falls-waits-below.js';
-import { FLOORS } from '../rules/floors-hang-by-fewer-chains.js';
+import { FLOORS } from '../rules/12-floors-each-on-fewer-chains.js';
 import { hurtMonster } from '../sim/harm-and-death.js';
 import { joinRooms } from '../rooms/bridges-and-shelves.js';
 import { ROOM_PITCH } from '../rooms/hang-a-room.js';

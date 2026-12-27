@@ -1,6 +1,6 @@
 /** Turns the letters of a room's map into things with weight. */
-import { foeOf, hardened } from '../rules/monsters-answer-the-tilt.js';
-import { GEAR } from '../rules/gear-changes-the-fight.js';
+import { foeOf, hardened } from '../rules/24-monsters-answer-the-tilt.js';
+import { GEAR } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { thingAt } from '../sim/harm-and-death.js';
 import { floorAt } from '../sim/floor-cells.js';
 import { between, roll } from '../sim/seeded-dice.js';

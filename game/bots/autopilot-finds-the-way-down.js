@@ -1,8 +1,8 @@
 /** The travelling half of the autopilot: gathers what lies about, weighs doors open, rides scales, and leaps when stuck. */
 import { ballastSpotFor, doorOpen, sillGap } from '../rules/doors-open-at-one-tilt.js';
 import { steepness } from '../rules/every-coin-tips-the-room.js';
-import { FLOORS } from '../rules/floors-hang-by-fewer-chains.js';
-import { GEAR, PACK_SLOTS } from '../rules/gear-changes-the-fight.js';
+import { FLOORS } from '../rules/12-floors-each-on-fewer-chains.js';
+import { GEAR, PACK_SLOTS } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { kgOnLift } from '../play/cross-bridges-and-ride-lifts.js';
 import { floorAt } from '../sim/floor-cells.js';
 import { nearestUse } from '../sim/weights-thrown-and-picked-up.js';

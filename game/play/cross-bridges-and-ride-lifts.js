@@ -1,7 +1,7 @@
 /** Moves the weigher from room to room: over a bridge that meets its sill, or down on a scale that carries enough weight. */
 import { doorOpen, farDoor, vaultCost } from '../rules/doors-open-at-one-tilt.js';
-import { FLOORS } from '../rules/floors-hang-by-fewer-chains.js';
-import { statsFrom } from '../rules/gear-changes-the-fight.js';
+import { FLOORS } from '../rules/12-floors-each-on-fewer-chains.js';
+import { statsFrom } from '../rules/40-pieces-of-gear-change-the-fight.js';
 import { leanTogether } from '../rooms/hang-the-dungeon.js';
 import { panAt } from '../sim/floor-cells.js';
 import { settleRoom } from '../sim/room-sways-on-its-chains.js';
